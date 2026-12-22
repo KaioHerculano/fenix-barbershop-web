@@ -1,18 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { resolveMetadataBase } from "@/shared/config/env";
 import "./globals.css";
-
-function resolveMetadataBase(): URL {
-  const rawUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (rawUrl) {
-    try {
-      return new URL(rawUrl);
-    } catch {
-      return new URL("http://localhost:3000");
-    }
-  }
-  return new URL("http://localhost:3000");
-}
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),

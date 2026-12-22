@@ -4,8 +4,18 @@ const booleanStringSchema = z
   .enum(["true", "false"])
   .transform((value) => value === "true");
 
+const absoluteHttpUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .url()
+  .refine(
+    (value) => /^https?:\/\//i.test(value),
+    "URL must use http:// or https:// protocol.",
+  );
+
 export const clientEnvSchema = z.object({
-  NEXT_PUBLIC_APP_URL: z.string().url(),
+  NEXT_PUBLIC_APP_URL: absoluteHttpUrlSchema,
   NEXT_PUBLIC_PIX_POLL_INTERVAL_MS: z.coerce
     .number()
     .int()
@@ -15,7 +25,7 @@ export const clientEnvSchema = z.object({
 });
 
 export const serverEnvSchema = clientEnvSchema.extend({
-  API_BASE_URL: z.string().url(),
+  API_BASE_URL: absoluteHttpUrlSchema,
   AUTH_COOKIE_SECURE: booleanStringSchema.default("false"),
   API_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(10000),
 });
@@ -58,4 +68,30 @@ export function getServerEnv(): ServerEnv {
   }
 
   return parseServerEnv(process.env);
+}
+
+export function resolveMetadataBase(
+  ...args: [rawUrl?: string | undefined]
+): URL {
+  const rawUrl = args.length > 0 ? args[0] : process.env.NEXT_PUBLIC_APP_URL;
+  const normalizedUrl = rawUrl?.trim();
+
+  if (!normalizedUrl) {
+    throw new Error(
+      "Missing required environment variable NEXT_PUBLIC_APP_URL. Configure a valid absolute HTTP(S) URL for metadataBase.",
+    );
+  }
+
+  try {
+    const parsedUrl = new URL(normalizedUrl);
+    if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+      return parsedUrl;
+    }
+  } catch {
+    // Throw unified invalid URL error below.
+  }
+
+  throw new Error(
+    `Invalid environment variable NEXT_PUBLIC_APP_URL ("${normalizedUrl}"): expected a valid absolute http:// or https:// URL for metadataBase.`,
+  );
 }

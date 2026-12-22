@@ -1,0 +1,56 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const ORIGINAL_APP_URL = process.env.NEXT_PUBLIC_APP_URL;
+
+beforeEach(() => {
+  vi.resetModules();
+});
+
+afterEach(() => {
+  if (ORIGINAL_APP_URL === undefined) {
+    delete process.env.NEXT_PUBLIC_APP_URL;
+  } else {
+    process.env.NEXT_PUBLIC_APP_URL = ORIGINAL_APP_URL;
+  }
+  vi.resetModules();
+});
+
+describe("RootLayout metadata configuration", () => {
+  it("fails fast when NEXT_PUBLIC_APP_URL is missing", async () => {
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    await expect(import("@/app/layout")).rejects.toThrowError(
+      /Missing required environment variable NEXT_PUBLIC_APP_URL/i,
+    );
+  });
+
+  it("fails fast when NEXT_PUBLIC_APP_URL is invalid without localhost fallback", async () => {
+    process.env.NEXT_PUBLIC_APP_URL = "/relative-url";
+    await expect(import("@/app/layout")).rejects.toThrowError(
+      /Invalid environment variable NEXT_PUBLIC_APP_URL/i,
+    );
+  });
+
+  it("resolves metadataBase and preserves metadata and viewport", async () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://fenixbarbershop.com.br";
+    const { metadata, viewport } = await import("@/app/layout");
+
+    expect(metadata.metadataBase).toBeInstanceOf(URL);
+    expect(metadata.metadataBase?.origin).toBe(
+      "https://fenixbarbershop.com.br",
+    );
+    expect(metadata.applicationName).toBe("Fenix BarberShop");
+    expect(metadata.title).toEqual({
+      default: "Fenix BarberShop — Plataforma de Agendamento e Gestão",
+      template: "%s | Fenix BarberShop",
+    });
+    expect(metadata.openGraph).toMatchObject({
+      type: "website",
+      locale: "pt_BR",
+      siteName: "Fenix BarberShop",
+    });
+    expect(viewport).toMatchObject({
+      themeColor: "#0F0F0F",
+      colorScheme: "dark",
+    });
+  });
+});
