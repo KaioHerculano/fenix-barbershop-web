@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-size-gate:
+    name: PR Diff Size Gate (<= 1000 lines)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check authored diff size
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          TOTAL_LINES=$(git diff --numstat "$BASE_SHA...$HEAD_SHA" -- . \
+            ':!pnpm-lock.yaml' \
+            ':!openapi/schema.json' \
+            ':!src/generated/openapi.d.ts' \
+            | awk '{ added += $1; deleted += $2 } END { print added + deleted + 0 }')
+          echo "Authored lines changed: $TOTAL_LINES"
+          if [ "$TOTAL_LINES" -gt 1000 ]; then
+            echo "::error::PR exceeds 1000 authored lines changed ($TOTAL_LINES > 1000)."
+            exit 1
+          fi
+
+  quality:
+    name: Lint, Typecheck, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Production build
+        run: pnpm build
