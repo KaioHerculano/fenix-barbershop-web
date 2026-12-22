@@ -417,8 +417,8 @@ flowchart LR
   - `src/shared/config/env.ts` (validação Zod), `.env.example` e `.gitattributes`.
   - Configuração de `vitest.config.ts`, `playwright.config.ts` e workflow `.github/workflows/ci.yml` (incluindo check de limite de linhas por PR).
 - **Checklist de Validação:**
-  - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` (smoke test inicial) e `pnpm build` passam sem avisos.
-  - [ ] Diff autoral verificado `<= 1000` linhas.
+  - [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` (smoke test inicial) e `pnpm build` passam sem avisos.
+  - [x] Diff autoral verificado `<= 1000` linhas.
 
 ---
 
