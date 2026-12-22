@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
-interface GlobalErrorProps {
+interface ErrorBoundaryProps {
   readonly error: Error & { readonly digest?: string };
   readonly reset: () => void;
 }
 
-export default function GlobalError({ error, reset }: GlobalErrorProps) {
+export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
   useEffect(() => {
     console.error("Unhandled application error:", error);
   }, [error]);
