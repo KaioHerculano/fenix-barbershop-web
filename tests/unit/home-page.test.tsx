@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 vi.mock("gsap", () => ({
   default: {
     registerPlugin: vi.fn(),
@@ -11,6 +15,7 @@ vi.mock("gsap", () => ({
     }),
     matchMedia: vi.fn(() => ({ add: vi.fn(), revert: vi.fn() })),
     fromTo: vi.fn(),
+    to: vi.fn(),
     set: vi.fn(),
     quickTo: vi.fn(() => vi.fn()),
   },
