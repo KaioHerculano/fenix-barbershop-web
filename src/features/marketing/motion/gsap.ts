@@ -19,7 +19,10 @@ export function registerGsapPlugins(): void {
 }
 
 export function isReducedMotionPreferred(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
     return false;
   }
 

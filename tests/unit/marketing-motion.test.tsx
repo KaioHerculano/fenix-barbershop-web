@@ -81,9 +81,8 @@ describe("Marketing motion infrastructure", () => {
   });
 
   it("initializes Lenis synced with gsap.ticker and cleans up on unmount", async () => {
-    const { SmoothScrollProvider } = await import(
-      "@/features/marketing/components/smooth-scroll-provider"
-    );
+    const { SmoothScrollProvider } =
+      await import("@/features/marketing/components/smooth-scroll-provider");
 
     const { unmount } = render(
       <SmoothScrollProvider>
@@ -98,8 +97,7 @@ describe("Marketing motion infrastructure", () => {
     expect(tickerLagSmoothingMock).toHaveBeenCalledWith(0);
 
     const tickerCallback = tickerAddMock.mock.calls[0]?.[0] as
-      | ((time: number) => void)
-      | undefined;
+      ((time: number) => void) | undefined;
     tickerCallback?.(2);
     expect(lenisRafMock).toHaveBeenCalledWith(2000);
 
@@ -110,9 +108,8 @@ describe("Marketing motion infrastructure", () => {
 
   it("skips Lenis initialization when prefers-reduced-motion is enabled", async () => {
     mockMatchMedia(true);
-    const { SmoothScrollProvider } = await import(
-      "@/features/marketing/components/smooth-scroll-provider"
-    );
+    const { SmoothScrollProvider } =
+      await import("@/features/marketing/components/smooth-scroll-provider");
 
     render(
       <SmoothScrollProvider>
@@ -125,9 +122,8 @@ describe("Marketing motion infrastructure", () => {
   });
 
   it("MaskedReveal uses gsap.context and reverts on unmount", async () => {
-    const { MaskedReveal } = await import(
-      "@/features/marketing/motion/masked-reveal"
-    );
+    const { MaskedReveal } =
+      await import("@/features/marketing/motion/masked-reveal");
 
     const { unmount } = render(
       <MaskedReveal>
@@ -143,9 +139,8 @@ describe("Marketing motion infrastructure", () => {
   });
 
   it("MagneticButton renders accessible button and link variants", async () => {
-    const { MagneticButton } = await import(
-      "@/features/marketing/motion/magnetic-button"
-    );
+    const { MagneticButton } =
+      await import("@/features/marketing/motion/magnetic-button");
 
     render(
       <div>
@@ -156,18 +151,15 @@ describe("Marketing motion infrastructure", () => {
       </div>,
     );
 
-    expect(
-      screen.getByRole("button", { name: "Agendar" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Agendar" })).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Criar Barbearia" }),
     ).toHaveAttribute("href", "/register/owner");
   });
 
   it("CursorGlowCard updates --mouse-x and --mouse-y for mouse pointer only", async () => {
-    const { CursorGlowCard } = await import(
-      "@/features/marketing/motion/cursor-glow-card"
-    );
+    const { CursorGlowCard } =
+      await import("@/features/marketing/motion/cursor-glow-card");
 
     render(
       <CursorGlowCard data-testid="glow-card">
