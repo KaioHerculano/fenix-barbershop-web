@@ -1,4 +1,12 @@
+import fs from "node:fs";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/font/google", () => ({
+  Syne: () => ({ variable: "--font-syne" }),
+  Plus_Jakarta_Sans: () => ({ variable: "--font-plus-jakarta" }),
+  JetBrains_Mono: () => ({ variable: "--font-jetbrains-mono" }),
+}));
 
 const ORIGINAL_APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 
@@ -30,7 +38,7 @@ describe("RootLayout metadata configuration", () => {
     );
   });
 
-  it("resolves metadataBase and preserves metadata and viewport", async () => {
+  it("resolves metadataBase and preserves metadata and editorial viewport", async () => {
     process.env.NEXT_PUBLIC_APP_URL = "https://fenixbarbershop.com.br";
     const { metadata, viewport } = await import("@/app/layout");
 
@@ -49,8 +57,20 @@ describe("RootLayout metadata configuration", () => {
       siteName: "Fenix BarberShop",
     });
     expect(viewport).toMatchObject({
-      themeColor: "#0F0F0F",
+      themeColor: "#0E0E10",
       colorScheme: "dark",
     });
+  });
+
+  it("uses editorial Carvão & Cobre tokens without legacy generic fonts in globals.css", () => {
+    const cssPath = path.resolve(process.cwd(), "src/app/globals.css");
+    const css = fs.readFileSync(cssPath, "utf-8");
+
+    expect(css).not.toMatch(/Inter|Roboto|Arial/);
+    expect(css).toContain("#0e0e10");
+    expect(css).toContain("#c88a4b");
+    expect(css).toContain("--font-syne");
+    expect(css).toContain("--font-plus-jakarta");
+    expect(css).toContain("--font-jetbrains-mono");
   });
 });
