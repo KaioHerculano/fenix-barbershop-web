@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/shared/lib/cn";
 import { ICON_STROKE_WIDTH } from "@/shared/ui/icon";
 
@@ -14,7 +14,7 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogOverlay({
   className,
   ...props
-}: ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>) {
+}: ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
       className={cn(
@@ -30,7 +30,7 @@ export function DialogContent({
   className,
   children,
   ...props
-}: ComponentPropsWithoutRef<typeof DialogPrimitive.Content>) {
+}: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -53,10 +53,7 @@ export function DialogContent({
   );
 }
 
-export function DialogHeader({
-  className,
-  ...props
-}: ComponentPropsWithoutRef<"div">) {
+export function DialogHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn("flex flex-col space-y-1.5 text-left", className)}
@@ -68,7 +65,7 @@ export function DialogHeader({
 export function DialogTitle({
   className,
   ...props
-}: ComponentPropsWithoutRef<typeof DialogPrimitive.Title>) {
+}: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
       className={cn(
@@ -83,7 +80,7 @@ export function DialogTitle({
 export function DialogDescription({
   className,
   ...props
-}: ComponentPropsWithoutRef<typeof DialogPrimitive.Description>) {
+}: ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
       className={cn("text-muted-foreground text-sm", className)}

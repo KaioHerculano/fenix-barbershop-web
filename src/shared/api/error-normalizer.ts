@@ -40,6 +40,9 @@ const IGNORED_FIELD_KEYS = new Set([
   "code",
   "message",
   "non_field_errors",
+  "__proto__",
+  "constructor",
+  "prototype",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -54,18 +57,28 @@ function extractSafeFieldKeys(status: number, body: unknown): FieldErrors {
     return {};
   }
 
-  const source =
-    isRecord(body.error) && isRecord(body.error.details)
-      ? body.error.details
-      : body;
+  let source: Record<string, unknown>;
+  if ("error" in body && isRecord(body.error)) {
+    if (!isRecord(body.error.details)) {
+      return {};
+    }
+    source = body.error.details;
+  } else {
+    source = body;
+  }
 
-  const fields: Record<string, string> = {};
+  const fields: Record<string, string> = Object.create(null);
   for (const key of Object.keys(source)) {
     if (!IGNORED_FIELD_KEYS.has(key)) {
-      fields[key] = SAFE_FIELD_ERROR_MESSAGE;
+      Object.defineProperty(fields, key, {
+        value: SAFE_FIELD_ERROR_MESSAGE,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
   }
-  return fields;
+  return { ...fields };
 }
 
 export class ApiClientError extends Error {

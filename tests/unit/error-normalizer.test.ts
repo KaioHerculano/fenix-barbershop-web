@@ -80,4 +80,25 @@ describe("normalizeApiError", () => {
     expect(serverErr.requestId).toBe("req-502");
     expect(isApiClientError(new Error("other"))).toBe(false);
   });
+
+  it("ignores top-level metadata when error envelope has no details object and blocks prototype keys", () => {
+    const errEnvelopeNoDetails = normalizeApiError(400, {
+      error: {
+        code: "validation_error",
+        message: "Raw backend text",
+      },
+      timestamp: "2026-12-24T14:00:00Z",
+      path: "/api/v1/payments/create/",
+    });
+    expect(errEnvelopeNoDetails.fieldErrors).toEqual({});
+
+    const maliciousPayload = JSON.parse(
+      '{"__proto__":"polluted","constructor":"bad","prototype":"bad","email":["invalid"]}',
+    ) as unknown;
+    const errProto = normalizeApiError(400, maliciousPayload);
+    expect(errProto.fieldErrors).toEqual({
+      email: "Verifique o valor informado neste campo.",
+    });
+    expect(Object.keys(errProto.fieldErrors)).toEqual(["email"]);
+  });
 });

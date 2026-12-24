@@ -52,6 +52,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: OpenAPI contract check
+        run: pnpm openapi:check
+
       - name: Format check
         run: pnpm format:check
 
