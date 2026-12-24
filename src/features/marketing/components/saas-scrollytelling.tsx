@@ -2,6 +2,10 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import {
+  ScrollyStageWidgets,
+  type ScrollyStepId,
+} from "@/features/marketing/components/scrolly-stage-widgets";
+import {
   gsap,
   MaskedReveal,
   MOTION_QUERIES,
@@ -11,13 +15,10 @@ import {
 import { cn } from "@/shared/lib/cn";
 
 interface ScrollyStep {
-  readonly id: string;
+  readonly id: ScrollyStepId;
   readonly tag: string;
   readonly title: string;
   readonly description: string;
-  readonly summaryLabel: string;
-  readonly highlight: string;
-  readonly status: string;
 }
 
 const SCROLLY_STEPS: readonly ScrollyStep[] = [
@@ -27,9 +28,6 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Disponibilidade real sem troca de mensagens.",
     description:
       "O cliente escolhe barbeiro, serviço compatível e horário livre direto no navegador, sem depender de resposta manual no WhatsApp.",
-    summaryLabel: "Agenda de Hoje · Arthur M.",
-    highlight: "Horários livres: 14:00 · 15:15 · 16:30 · 17:45",
-    status: "Agendamento confirmado em 38 segundos",
   },
   {
     id: "pix",
@@ -37,9 +35,6 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Pagamento antecipado que zera faltas.",
     description:
       "QR Code gerado na confirmação com proteção contra cobrança duplicada e atualização automática de status.",
-    summaryLabel: "Cobrança Pix · Mid Fade Navalhado (R$ 75,00)",
-    highlight: "QR Code gerado na hora · confirmação automática",
-    status: "Pagamento confirmado · horário garantido",
   },
   {
     id: "fidelidade",
@@ -47,9 +42,6 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Pontos acumulados a cada atendimento.",
     description:
       "Seus clientes acompanham saldo, extrato e resgatam cortes direto na plataforma sem precisar de cartão físico.",
-    summaryLabel: "Cartão Digital · Cliente Lucas F.",
-    highlight: "Saldo atual: 480 pts (+80 pts no último corte)",
-    status: "Corte cortesia liberado para resgate",
   },
   {
     id: "equipe",
@@ -57,9 +49,6 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Convide barbeiros por link em segundos.",
     description:
       "O proprietário emite convites com os serviços habilitados e cada barbeiro entra com sua própria conta para concluir atendimentos.",
-    summaryLabel: "Convite de Barbeiro · Rafael V.",
-    highlight: "Serviços vinculados: Fade, Barba e Visagismo",
-    status: "Barbeiro ativo na agenda da casa",
   },
 ];
 
@@ -190,36 +179,11 @@ export function SaasScrollytelling() {
           </div>
 
           <div className="lg:col-span-6">
-            <div
-              ref={pinTargetRef}
-              className="border-border bg-surface rounded-xl border p-6 sm:p-8"
-            >
-              <div className="border-border mb-6 flex items-center justify-between border-b pb-4">
-                <span className="text-primary font-mono text-xs tracking-widest uppercase">
-                  {currentStep.tag}
-                </span>
-                <span className="text-muted-foreground font-mono text-xs">
-                  fenix.app/sua-barbearia
-                </span>
-              </div>
-
-              <h3 className="font-display text-foreground text-2xl font-bold">
-                {currentStep.title}
-              </h3>
-              <p className="text-muted-foreground mt-2 mb-6 text-sm leading-relaxed">
-                {currentStep.description}
-              </p>
-
-              <div
-                aria-live="polite"
-                className="border-border bg-background space-y-3 rounded-lg border p-5 font-mono text-xs"
-              >
-                <p className="text-primary">{currentStep.summaryLabel}</p>
-                <p className="text-foreground">{currentStep.highlight}</p>
-                <p className="text-success font-semibold">
-                  {currentStep.status}
-                </p>
-              </div>
+            <div ref={pinTargetRef}>
+              <ScrollyStageWidgets
+                activeStepId={currentStep.id}
+                tag={currentStep.tag}
+              />
             </div>
           </div>
         </div>

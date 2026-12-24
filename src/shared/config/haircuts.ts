@@ -9,6 +9,7 @@ export interface HaircutStyle {
   readonly categoria: string;
   readonly meshKey: HaircutMeshKey;
   readonly imageSrc: string;
+  readonly modelSrc: string;
   readonly barber: string;
   readonly slots: readonly string[];
 }
@@ -23,6 +24,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     categoria: "Fade & Navalhado",
     meshKey: "midFade",
     imageSrc: "/images/haircuts/mid-fade.jpg",
+    modelSrc: "/models/haircuts/mid-fade.glb",
     barber: "Arthur M.",
     slots: ["14:00", "15:15", "16:30", "17:45"],
   },
@@ -35,6 +37,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     categoria: "Máquina & Acabamento",
     meshKey: "buzzCut",
     imageSrc: "/images/haircuts/buzz-cut.jpg",
+    modelSrc: "/models/haircuts/buzz-cut.glb",
     barber: "Rafael V.",
     slots: ["13:30", "14:45", "16:00", "18:15"],
   },
@@ -47,6 +50,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     categoria: "Tesoura & Modelagem",
     meshKey: "pompadour",
     imageSrc: "/images/haircuts/pompadour.jpg",
+    modelSrc: "/models/haircuts/pompadour.glb",
     barber: "Lucas S.",
     slots: ["14:15", "15:30", "17:00", "19:00"],
   },
@@ -59,6 +63,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     categoria: "Visagismo & Taper",
     meshKey: "mullet",
     imageSrc: "/images/haircuts/mullet.jpg",
+    modelSrc: "/models/haircuts/mullet.glb",
     barber: "Arthur M.",
     slots: ["13:45", "15:00", "16:45", "18:30"],
   },
