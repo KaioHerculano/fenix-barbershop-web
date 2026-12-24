@@ -83,6 +83,41 @@ describe("Landing page 3D scrollytelling & sections", () => {
     expect(revertMock).toHaveBeenCalled();
   });
 
+  it("SaasScrollytelling renders inline 3D inside active card on mobile/tablet with 1 active stage", async () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    try {
+      const { SaasScrollytelling } =
+        await import("@/features/marketing/components/saas-scrollytelling");
+
+      render(<SaasScrollytelling />);
+
+      expect(screen.getAllByTestId("scrolly-glb-stage")).toHaveLength(1);
+      expect(screen.getByTestId("widget-agenda")).toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /pagamento antecipado que zera faltas/i,
+        }),
+      );
+
+      expect(screen.getAllByTestId("scrolly-glb-stage")).toHaveLength(1);
+      expect(screen.getByTestId("widget-pix")).toBeInTheDocument();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it("EditorialImpactSection renders tabular metrics and asymmetric bento cards", async () => {
     const { EditorialImpactSection } =
       await import("@/features/marketing/components/editorial-impact-section");

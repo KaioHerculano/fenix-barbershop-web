@@ -43,11 +43,13 @@ const AGENDA_SLOTS = ["14:00", "15:15", "16:30"] as const;
 interface ScrollyStageWidgetsProps {
   readonly activeStepId: ScrollyStepId;
   readonly tag: string;
+  readonly compact?: boolean;
 }
 
 export function ScrollyStageWidgets({
   activeStepId,
   tag,
+  compact = false,
 }: ScrollyStageWidgetsProps) {
   const [selectedSlot, setSelectedSlot] = useState<string>("15:15");
   const [pixPaid, setPixPaid] = useState(false);
@@ -60,7 +62,7 @@ export function ScrollyStageWidgets({
     <div className="flex flex-col items-center justify-center select-none">
       <div
         data-testid={`widget-${activeStepId}`}
-        className="w-full max-w-[420px]"
+        className={cn("w-full", compact ? "max-w-[300px]" : "max-w-[420px]")}
       >
         <GlbStage3D
           modelSrc={asset.modelSrc}
@@ -69,14 +71,25 @@ export function ScrollyStageWidgets({
           targetSize={1.72}
           autoRotateSpeed={0.65}
           testId="scrolly-glb-stage"
-          className="h-[340px] sm:h-[400px] lg:h-[430px]"
+          className={
+            compact
+              ? "h-[250px] sm:h-[270px]"
+              : "h-[340px] sm:h-[400px] lg:h-[430px]"
+          }
         />
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center justify-center gap-3 text-xs">
-        <span className="text-primary font-mono tracking-widest uppercase">
-          {tag}
-        </span>
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-center gap-3 text-xs",
+          compact ? "mt-3" : "mt-1",
+        )}
+      >
+        {!compact ? (
+          <span className="text-primary font-mono tracking-widest uppercase">
+            {tag}
+          </span>
+        ) : null}
 
         {activeStepId === "agenda" ? (
           <div className="flex items-center gap-1.5">
