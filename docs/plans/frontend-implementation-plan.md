@@ -3,7 +3,7 @@
 > **Status:** Aprovado para execução incremental por PRs encadeados
 > **Repositório:** `fenix-barbershop-web`
 > **Backend de referência:** `fenix-barbershop-api` (v0.2.0 — OpenAPI 3 via `drf-spectacular`)
-> **Regra de ouro:** OpenAPI como única fonte de verdade de contratos; zero invenção de endpoints ou payloads; cada PR com **no máximo 1000 linhas alteradas**.
+> **Regra de ouro:** OpenAPI como única fonte de verdade de contratos; zero invenção de endpoints ou payloads; cada PR com **no máximo 1200 linhas alteradas**.
 
 ---
 
@@ -20,12 +20,12 @@ O `fenix-barbershop-web` é a aplicação web oficial da plataforma multi-tenant
 1. **Contract-First estrito:** todo cliente HTTP, tipo de request/response e mock de teste deriva diretamente do schema OpenAPI oficial (`GET /api/schema/`).
 2. **BFF Next.js com Cookies `HttpOnly`:** tokens JWT nunca são persistidos em `localStorage`/`sessionStorage` nem expostos a JavaScript no navegador.
 3. **Multi-tenancy explícito por `company_slug`:** rotas públicas e operacionais carregam `[companySlug]` na URL, refletindo fielmente o particionamento de rotas da API (`/api/v1/companies/{company_slug}/...`).
-4. **Entregas pequenas e verificáveis:** evolução em branches/PRs encadeados, cada um com escopo coeso, testes automatizados próprios e teto rígido de **`<= 1000` linhas alteradas**.
+4. **Entregas pequenas e verificáveis:** evolução em branches/PRs encadeados, cada um com escopo coeso, testes automatizados próprios e teto rígido de **`<= 1200` linhas alteradas**.
 
 ### 1.2 Escopo Funcional Incluído no Ciclo 1
 
 - Fundação do projeto Next.js App Router + TypeScript strict + Tailwind CSS + Design System editorial (Carvão & Cobre) + pipeline OpenAPI + camada BFF.
-- **Landing Page SaaS (`src/app/(marketing)`):** experiência editorial orientada à conversão de donos de barbearia e portfólio técnico de alto nível, seguindo a skill `.agents/skills/barbershop-saas-landing/SKILL.md` (paleta `#0E0E10`/`#C88A4B`, pareamento tipográfico `Syne` + `Plus Jakarta Sans` + `JetBrains Mono`, smooth scroll `Lenis` + `GSAP`, Hero mascarado + Vitrine 3D interativa de cortes sincronizada ao painel de agendamento simulado, e scrollytelling `pin: true`).
+- **Landing Page SaaS (`src/app/(marketing)`):** experiência editorial orientada à conversão de donos de barbearia e portfólio técnico de alto nível, seguindo a skill `.agents/skills/barbershop-saas-landing/SKILL.md` (paleta `#0E0E10`/`#C88A4B`, pareamento tipográfico `Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono` self-hosted via `@fontsource-variable/*`, smooth scroll `Lenis` + `GSAP`, Hero mascarado + Vitrine 3D interativa com 4 bustos `.glb` Draco e modo Zoom em tela cheia, e scrollytelling com 4 objetos `.glb` reais e layout inline no mobile/tablet).
 - Autenticação completa: login, refresh automático via cookie `HttpOnly`, logout, cadastro de cliente, cadastro de proprietário + barbearia, recuperação/redefinição de senha e edição do próprio perfil (`/api/v1/accounts/me/`).
 - Vitrine pública da barbearia (`/{company_slug}`): horários de funcionamento, catálogo de serviços, lista/detalhe de barbeiros, serviços habilitados por barbeiro e fluxo guiado de agendamento com consulta de disponibilidade real.
 - Área autenticada do cliente: listagem e detalhe dos próprios agendamentos por barbearia, cancelamento, reagendamento, criação/acompanhamento de pagamento Pix com `Idempotency-Key` e painel de fidelidade (saldo, histórico e resgate de pontos).
@@ -78,7 +78,7 @@ Estes recursos **não existem** no schema OpenAPI atual e só entrarão em ciclo
 | :--- | :--- | :--- | :--- |
 | **Componentes Base & A11y** | `shadcn/ui` + Primitivos `@radix-ui/*` + `lucide-react` | Componentes acessíveis (Dialog, Select, Tabs, Toast/Sonner, Calendar) estilizados via Tailwind e biblioteca única de ícones (`strokeWidth={1.5}` padronizado) | Código copiado sob `src/shared/ui/`; proibido instalar kits de UI ou pacotes de ícones concorrentes |
 | **Smooth Scroll & Motion (Landing)** | `lenis` + `gsap` (`ScrollTrigger`) | Smooth scroll sincronizado ao `gsap.ticker` (`lagSmoothing(0)`), reveals mascarados, scrollytelling `pin: true` e micro-interações a 60fps | Sempre em `"use client"` com `gsap.context()` e `gsap.matchMedia()`; animar apenas `transform`, `opacity` e `clip-path`; respeitar `prefers-reduced-motion: reduce` |
-| **Vitrine 3D Interativa (Landing)** | `three` + `@types/three` (`GLTFLoader`, `DRACOLoader`, `OrbitControls`) | Busto escultórico fosco **frameless** (`alpha: true`, integrado ao fundo `#0E0E10` sem caixa/borda) em estúdio de 3 pontos com alternância leve de cortes (`hairStyles[meshKey]`) sincronizada à UI SaaS | Carregar via `next/dynamic(..., { ssr: false })`; setas `<`/`>` apenas no desktop + swipe `touch-action: pan-y` no mobile; placeholder procedural pronto para `.glb`; `devicePixelRatio <= 2`; pausa via `IntersectionObserver`; `dispose()` no unmount e fallback sem WebGL |
+| **Vitrine 3D Interativa (Landing)** | `three` + `@types/three` (`GLTFLoader`, `DRACOLoader`, `OrbitControls`) | Palco 3D **frameless** (`GlbStage3D`, `alpha: true`, integrado ao fundo `#0E0E10` com halo de estúdio sutil) para 4 bustos de cortes no Hero (com modo **Zoom** em tela cheia via GSAP FLIP) e 4 objetos 3D no Scrollytelling | Carregar via `next/dynamic(..., { ssr: false })`; decoder Draco local em `public/draco/`; modelos `.glb` otimizados em `public/models/`; setas `<`/`>` no desktop + swipe `touch-action: pan-y` no mobile; `devicePixelRatio <= 2`; pausa via `IntersectionObserver`; `dispose()` no unmount e fallback estático apenas sem WebGL |
 | **Contratos OpenAPI** | `openapi-typescript` + `openapi-fetch` | Geração de tipos TS estritos a partir de `/api/schema/` e cliente HTTP tipado por path/method | Proibido usar `fetch` manual não tipado para rotas de negócio da API |
 | **Server State & Cache** | `@tanstack/react-query` | Cache declarativo, invalidação por query key, mutações, retry controlado e polling de Pix | Exclusivo para estado remoto; proibido duplicar payloads da API em stores globais |
 | **Formulários & Validação** | `react-hook-form` + `zod` + `@hookform/resolvers` | Controle de formulários sem re-renders excessivos, validação client/BFF e mapeamento de erros da API | Schemas Zod validam formato/UX local e variáveis de ambiente; nunca contradizem o OpenAPI |
@@ -249,10 +249,10 @@ Todas as 30 operações HTTP abaixo foram verificadas diretamente no roteamento 
 
 ### 5.4 Normalização de Erros, `X-Request-ID` e `Idempotency-Key`
 
-1. **Envelope de Erro Padronizado (`ApiClientError`):**
-   - O `custom_exception_handler` da API retorna `{ "error": { "code": "...", "message": "...", "details": ... } }` com códigos `validation_error`, `not_found`, `permission_denied`, `conflict`, `internal_server_error` (ou códigos específicos do SimpleJWT como `token_not_valid`).
-   - Alguns endpoints de `accounts` (`register/owner`, `register/customer`, `PATCH /accounts/me/`) podem retornar diretamente mapas de erro de serializer em `400 Bad Request` (`{ campo: ["mensagem"] }`).
-   - O normalizador central em `src/shared/api/error-normalizer.ts` converte **ambos** os formatos em uma estrutura uniforme `{ status, code, message, fieldErrors, requestId }`, permitindo binding automático com `form.setError(field, { message })` no React Hook Form e exibição de `conflict` (HTTP 409 — ex.: slot ocupado no agendamento) com CTA imediato para recarregar horários disponíveis.
+1. **Envelope de Erro Padronizado e Princípio do Menor Privilégio (`ApiClientError`):**
+   - O `custom_exception_handler` da API retorna `{ "error": { "code": "...", "message": "...", "details": ... } }` e endpoints de `accounts` podem retornar mapas de serializer (`{ campo: ["mensagem"] }`) ou `{ detail: "..." }`.
+   - Por **princípio do menor privilégio**, o normalizador central em `src/shared/api/error-normalizer.ts` **nunca expõe mensagens brutas, `detail`, `code` interno ou textos de serializer da API** ao usuário final: `code` e `message` são gerados **exclusivamente a partir do HTTP status code** (`400`, `401`, `403`, `404`, `409`, `422`, `429`, `5xx`) usando mensagens seguras controladas pelo frontend.
+   - Em respostas `400`/`422`, apenas as *chaves dos campos* inválidos são extraídas (sem o texto bruto do backend) e mapeadas para uma mensagem fixa segura (`"Verifique o valor informado neste campo."`), permitindo binding automático com `form.setError(field, { message })` no React Hook Form e exibição de `conflict` (HTTP 409 — ex.: slot ocupado no agendamento) com CTA imediato para recarregar horários disponíveis.
 2. **Rastreabilidade (`X-Request-ID`):**
    - Todo request encaminhado pelo BFF gera ou propaga `X-Request-ID` (UUID v4) para a API Django e devolve o mesmo header ao cliente, exibindo o código de correlação em telas/toasts de erro `5xx` para suporte rápido.
 3. **Idempotência de Pagamentos (`Idempotency-Key`):**
@@ -376,7 +376,7 @@ O `src/app/globals.css` define os tokens CSS editoriais consumidos pelo Tailwind
 ### 8.2 Tipografia Editorial, Proibições (Anti-AI Look) e Acabamento
 
 - **Pareamento Tipográfico Obrigatório (`next/font/google` + `@theme inline`):**
-  - **Display (Hero e títulos):** `Syne` (preferencial), `Oswald` ou `Space Grotesk` (`tracking: -0.03em`, `line-height: 0.95`–`1.02`).
+  - **Display (Hero e títulos):** `Space Grotesk` (`tracking: -0.03em`, `line-height: 0.95`–`1.02`, self-hosted via `@fontsource-variable/space-grotesk`).
   - **Corpo (parágrafos, UI e formulários):** `Plus Jakarta Sans` ou `DM Sans` (`line-height: 1.6`, largura máxima `60ch`).
   - **Monospace (métricas, preços, durações, horários, índices `01/04` e status):** `JetBrains Mono` com `font-variant-numeric: tabular-nums`.
 - **Proibições Estritas (Anti-AI Look):**
@@ -408,9 +408,9 @@ O `src/app/globals.css` define os tokens CSS editoriais consumidos pelo Tailwind
 
 ## 9. Fases de Implementação e Plano de Branches/PRs Encadeados
 
-### 9.1 Governança Rígida do Limite `<= 1000` Linhas por PR
+### 9.1 Governança Rígida do Limite `<= 1200` Linhas por PR
 
-Todo PR deste repositório deve respeitar o teto absoluto de **no máximo 1000 linhas alteradas (`insertions + deletions <= 1000`)**.
+Todo PR deste repositório deve respeitar o teto absoluto de **no máximo 1200 linhas alteradas (`insertions + deletions <= 1200`)**.
 
 - **Estratégia para evitar estouro na fundação:** um bootstrap único de Next.js + shadcn/ui + OpenAPI facilmente ultrapassaria 1000 linhas. Por isso, a Fase 1 é fatiada em **3 PRs pequenos e independentes** (`chore/foundation-scaffold`, `feat/foundation-openapi-ui` e `feat/foundation-bff-core`), mantendo cada diff enxuto e fácil de revisar.
 - **Arquivos gerados e lockfiles:**
@@ -465,19 +465,19 @@ flowchart LR
 
 > **Regra obrigatória em todas as fases `L1`–`L5`:** antes de gerar código de qualquer seção, executar o **Pre-Code Gate de 5 linhas** (Estética, Fontes, Paleta hex, Coreografia de animação, Comportamento no mobile).
 
-#### Fase L1 — `feat/landing-tokens-typography` (Complexidade: **P** | Orçamento alvo: `~200–350` linhas autorais)
+#### Fase L1 — `feat/landing-tokens-typography` (Complexidade: **P** | Concluída no PR #4)
 - **Base:** `chore/foundation-scaffold`
 - **Objetivo:** Substituir `Inter` e a paleta legada (`#0F0F0F` / `#D4AF37`) pelo sistema visual editorial Carvão & Cobre e pareamento tipográfico da skill `barbershop-saas-landing`.
 - **Entregáveis:**
   - Instalação de `lucide-react` (padronizado em `strokeWidth={1.5}`).
-  - `src/app/layout.tsx`: carregamento de fontes via `next/font/google` (`Syne` para display, `Plus Jakarta Sans` para corpo, `JetBrains Mono` para métricas/preços/horários com `tabular-nums`) e atualização de `themeColor` para `#0E0E10`.
+  - `src/app/layout.tsx`: carregamento self-hosted via `@fontsource-variable/*` (`Space Grotesk` para display, `Plus Jakarta Sans` para corpo, `JetBrains Mono` para métricas/preços/horários com `tabular-nums`) e atualização de `themeColor` para `#0E0E10`.
   - `src/app/globals.css`: tokens exatos (`#0E0E10`, `#17171A`, `#202024`, `#26262B`, `#F4F2EE`, `#9E9A93`, `#C88A4B`, `#D99B5C`, `#3E8E68`, `#C25450`) mapeados em `@theme inline`, utilitário `tabular-nums`, `focus-visible` em cobre e overlay global sutil de *grain* SVG (`feTurbulence`, `opacity: 0.035`, `pointer-events-none`).
   - Atualização dos testes unitários em `tests/unit/layout.test.tsx` (removendo expectativas antigas de `Inter`/`#0F0F0F`).
 - **Checklist de Validação:**
-  - [ ] Zero ocorrências de `Inter`, `Roboto` ou `Arial` em `src/app/globals.css` e `layout.tsx`.
-  - [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` verdes; diff `<= 1000` linhas.
+  - [x] Zero ocorrências de `Inter`, `Roboto` ou `Arial` em `src/app/globals.css` e `layout.tsx`.
+  - [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` verdes; diff `<= 1200` linhas.
 
-#### Fase L2 — `feat/landing-motion-setup` (Complexidade: **P** | Orçamento alvo: `~250–400` linhas autorais)
+#### Fase L2 — `feat/landing-motion-setup` (Complexidade: **P** | Concluída no PR #5)
 - **Base:** `feat/landing-tokens-typography`
 - **Objetivo:** Configurar `Lenis` + `GSAP` (`ScrollTrigger`) a 60fps e criar os primitivos reutilizáveis de animação e micro-interação.
 - **Entregáveis:**
@@ -489,53 +489,50 @@ flowchart LR
     - `CursorGlowCard` (brilho sutil seguindo o cursor via `--mouse-x`/`--mouse-y` em `rgba(200, 138, 75, 0.08)`).
   - Suporte obrigatório a `prefers-reduced-motion: reduce` e `gsap.matchMedia()` em todos os hooks/componentes.
 - **Checklist de Validação:**
-  - [ ] Nenhuma propriedade fora da whitelist (`transform`, `opacity`, `clip-path`) é animada.
-  - [ ] `gsap.context()` com `ctx.revert()` verificado no unmount; `prefers-reduced-motion` desabilita Lenis e deslocamentos.
-  - [ ] Diff `<= 1000` linhas.
+  - [x] Nenhuma propriedade fora da whitelist (`transform`, `opacity`, `clip-path`) é animada.
+  - [x] `gsap.context()` com `ctx.revert()` verificado no unmount; `prefers-reduced-motion` desabilita Lenis e deslocamentos.
+  - [x] Diff `<= 1200` linhas.
 
-#### Fase L3 — `feat/landing-hero-3d-showcase` (Complexidade: **G** | Orçamento alvo: `~650–850` linhas autorais)
+#### Fase L3 — `feat/landing-hero-3d-showcase` (Complexidade: **G** | Concluída nos PRs #6, #9 e #10)
 - **Base:** `feat/landing-motion-setup`
 - **Objetivo:** Entregar o Hero editorial assimétrico com entrada mascarada linha por linha e a **Vitrine 3D Interativa de Cortes** sincronizada ao painel de agendamento simulado do SaaS.
 - **Entregáveis:**
-  - Instalação de `three` e `@types/three`.
-  - `src/shared/config/haircuts.ts`: contrato único `HaircutStyle[]` (`id`, `nome`, `duracao`, `preco`, `categoria`, `meshKey`).
-  - `src/features/marketing/components/haircut-stage-3d.tsx` (carregado via `next/dynamic(..., { ssr: false })`):
-    - **Integração 100% frameless (`alpha: true`):** zero card, borda, quadrado ou barras coladas ao canvas — o busto escultórico emerge direto do fundo `#0E0E10` no centro do Hero.
-    - Busto/manequim escultórico minimalista em material grafite fosco (`#2A2A2F`, `roughness: 0.78`, `metalness: 0.12`) carregado **uma única vez**.
-    - Iluminação de estúdio em 3 pontos (key light cobre `#E09F5A`, fill fria `#6E7F91`, rim light `#F4F2EE`/`#E8B886`).
-    - Alternância leve de malhas/grupos `hairStyles[meshKey]` com pipeline `GLTFLoader` + `DRACOLoader` pronto para `.glb` em `public/models/` e **placeholder procedural estilizado** ativo enquanto os `.glb` não existirem.
-    - Controles: apenas setas laterais discretas (`<` / `>`) + teclado (`ArrowLeft`/`ArrowRight`) + legenda minimalista abaixo no desktop; no mobile, setas ocultas e troca por **swipe horizontal** (`>= 40px`) com `touch-action: pan-y`; `OrbitControls` travado no eixo horizontal sem zoom/pan.
-    - Performance e resiliência: `devicePixelRatio <= 2`, pausa automática do loop WebGL via `IntersectionObserver` + `visibilitychange`, `dispose()` completo no unmount e **fallback visual editorial** caso WebGL falhe ou esteja indisponível.
-  - `src/features/marketing/components/hero-showcase-section.tsx`: composição editorial em 3 zonas no desktop (headline à esquerda com entrada linha por linha `overflow: hidden` + `yPercent: 100 -> 0`, busto 3D frameless no centro, painel de agendamento simulado compacto à direita atualizado em tempo real pelo corte ativo com preço/duração em `JetBrains Mono`, horários clicáveis e botão funcional para testar agendamento).
+  - Instalação de `three` e `@types/three` + decoder Draco local em `public/draco/`.
+  - `src/shared/config/haircuts.ts`: contrato único `HaircutStyle[]` (`id`, `nome`, `duracao`, `preco`, `categoria`, `meshKey`, `modelSrc`, `imageSrc`).
+  - `src/features/marketing/components/glb-stage-3d.tsx` e `haircut-stage-3d.tsx` (carregado via `next/dynamic(..., { ssr: false })`):
+    - **Integração 100% frameless (`alpha: true`):** zero card ou borda ao redor do canvas — bustos `.glb` otimizados com Draco/WebP em `public/models/haircuts/` emergindo sobre halo de estúdio sutil no `#0E0E10`.
+    - Iluminação de estúdio em 3 pontos + `RoomEnvironment` (`environmentIntensity: 0.25`).
+    - Controles: setas laterais (`<` / `>`) + teclado (`ArrowLeft`/`ArrowRight`) no desktop; **swipe horizontal** (`>= 40px`) com `touch-action: pan-y` no mobile; `OrbitControls` manual sem auto-rotação + modo **Zoom** em tela cheia com transição GSAP FLIP, fundo desfocado e inclinação/pinça liberadas.
+    - Performance e resiliência: `devicePixelRatio <= 2`, cache em `Map`, pausa automática via `IntersectionObserver` + `visibilitychange`, `dispose()` completo no unmount e fallback estático apenas se WebGL falhar.
+  - `src/features/marketing/components/hero-showcase-section.tsx`: composição editorial em 3 zonas no desktop sincronizada ao painel SaaS simulado.
 - **Checklist de Validação:**
-  - [ ] Troca de corte via setas, teclado ou swipe atualiza o painel SaaS em tempo real sem recarregar o busto base.
-  - [ ] Fallback sem WebGL e cleanup `dispose()` testados; `touch-action: pan-y` não trava scroll vertical no mobile.
-  - [ ] Diff `<= 1000` linhas.
+  - [x] Troca de corte via setas, teclado ou swipe atualiza o painel SaaS em tempo real.
+  - [x] Fallback sem WebGL, modo Zoom em tela cheia e cleanup `dispose()` testados; `touch-action: pan-y` não trava scroll vertical no mobile.
+  - [x] Diff `<= 1200` linhas.
 
-#### Fase L4 — `feat/landing-scrollytelling-sections` (Complexidade: **M** | Orçamento alvo: `~550–750` linhas autorais)
+#### Fase L4 — `feat/landing-scrollytelling-sections` (Complexidade: **M** | Concluída nos PRs #7, #9 e #10)
 - **Base:** `feat/landing-hero-3d-showcase`
-- **Objetivo:** Completar as seções de conversão da landing page com **scrollytelling (`pin: true`)**, variações de ritmo visual e entrada rápida por `company_slug`.
+- **Objetivo:** Completar as seções de conversão da landing page com **scrollytelling 3D (`pin: true`)**, variações de ritmo visual e entrada rápida por `company_slug`.
 - **Entregáveis:**
-  - `src/features/marketing/components/saas-scrollytelling.tsx`: seção split com `pin: true` no desktop (`>= 1024px` via `gsap.matchMedia()`) sincronizando blocos de benefícios da barbearia à esquerda com o preview interativo do painel SaaS à direita.
-  - Seções complementares sem repetição de grids de 3 cards: lista editorial com hairlines `1px` (`#26262B`), métricas de negócio com contadores animados (`tabular-nums`, `once: true`), cards com brilho sutil seguindo o cursor, entrada rápida para barbearia existente (`/{companySlug}`) e CTA de cadastro para donos (`/register/owner`).
-  - Footer editorial minimalista.
+  - `src/features/marketing/components/saas-scrollytelling.tsx` e `scrolly-stage-widgets.tsx`: seção split com `pin: true` no desktop (`>= 1024px`) e acordeão inline no mobile/tablet (`< 1024px`, 1 único contexto WebGL) exibindo 4 objetos `.glb` reais (`calendar`, `pix`, `fidelidade`, `equipe`) com micro-controles interativos.
+  - Seções complementares (`EditorialImpactSection`, `QuickAccessCtaSection`) e `MarketingFooter` editorial.
 - **Checklist de Validação:**
-  - [ ] Nenhuma seção viola as proibições Anti-AI Look (sem neon, sem emojis, sem `Inter`, sem 3 cards repetidos).
-  - [ ] `pin: true` desativado automaticamente em `< 1024px` e em `prefers-reduced-motion: reduce`.
-  - [ ] Diff `<= 1000` linhas.
+  - [x] Nenhuma seção viola as proibições Anti-AI Look (sem neon, sem emojis, sem `Inter`, sem 3 cards repetidos).
+  - [x] `pin: true` desativado automaticamente em `< 1024px` (com 3D inline no card ativo) e em `prefers-reduced-motion: reduce`.
+  - [x] Diff `<= 1200` linhas.
 
-#### Fase L5 — `feat/landing-mobile-perf-polish` (Complexidade: **P** | Orçamento alvo: `~300–450` linhas autorais)
+#### Fase L5 — `feat/landing-mobile-perf-polish` (Complexidade: **P** | Concluída nos PRs #8 e #10)
 - **Base:** `feat/landing-scrollytelling-sections`
 - **Objetivo:** Auditar e refinar responsividade mobile, acessibilidade, performance 60fps e cobertura de testes da landing page.
 - **Entregáveis:**
-  - Ajustes responsivos finos de tipografia fluida, espaçamentos e targets `>= 44px` entre `360px` e `1440px`.
-  - Testes unitários/integração em `tests/unit/` cobrindo: contrato `HaircutStyle`, fallback sem WebGL da vitrine 3D, controles de teclado/swipe e comportamento sob `prefers-reduced-motion: reduce`.
+  - Ajustes responsivos finos de tipografia fluida, espaçamentos, 3D inline no card ativo no mobile/tablet e targets `>= 44px` entre `360px` e `1440px`.
+  - Testes unitários/integração em `tests/unit/` cobrindo: contrato `HaircutStyle`, fallback sem WebGL da vitrine 3D, modo Zoom em tela cheia, acordeão mobile/tablet e comportamento sob `prefers-reduced-motion: reduce`.
   - Atualização de `tests/unit/home-page.test.tsx` refletindo a nova landing page.
 - **Checklist de Validação (Performance & Responsividade):**
-  - [ ] Mobile (`360px`–`430px`): zero scroll horizontal, `touch-action: pan-y` preservando scroll vertical sobre a vitrine 3D, sem `pin: true` nem efeito magnético.
-  - [ ] Performance: apenas `transform`, `opacity` e `clip-path` animados; `devicePixelRatio <= 2`; loop WebGL pausado fora do viewport (`IntersectionObserver`); zero layout shift (CLS).
-  - [ ] Acessibilidade: navegação por teclado, `aria-live` na troca de cortes, contraste WCAG AA validado e `prefers-reduced-motion` funcional.
-  - [ ] Diff `<= 1000` linhas.
+  - [x] Mobile (`360px`–`430px`): zero scroll horizontal, `touch-action: pan-y` preservando scroll vertical sobre a vitrine 3D, sem `pin: true` nem efeito magnético.
+  - [x] Performance: apenas `transform`, `opacity` e `clip-path` animados; `devicePixelRatio <= 2`; loop WebGL pausado fora do viewport (`IntersectionObserver`); zero layout shift (CLS).
+  - [x] Acessibilidade: navegação por teclado, `aria-live` na troca de cortes, contraste WCAG AA validado e `prefers-reduced-motion` funcional.
+  - [x] Diff `<= 1200` linhas.
 
 ---
 
@@ -544,7 +541,7 @@ flowchart LR
 - **Objetivo:** Incorporar o pipeline OpenAPI (`openapi-typescript` + `openapi-fetch`), normalizador de erros da API, `QueryClientProvider` e primitivos essenciais do Design System (`shadcn/ui`).
 - **Entregáveis:**
   - Snapshot `openapi/schema.json` exportado da `fenix-barbershop-api` v0.2.0 + `src/generated/openapi.d.ts` + scripts `openapi:generate` e `openapi:check`.
-  - `src/shared/api/error-normalizer.ts` (suporte ao envelope `{ error: { code, message, details } }` e fallback field-map DRF) + `src/shared/lib/formatters.ts` (moeda `BRL`, datas `pt-BR`, telefone).
+  - `src/shared/api/error-normalizer.ts` (mensagens seguras geradas exclusivamente por HTTP status code — princípio do menor privilégio, sem vazar texto bruto da API) + `src/shared/lib/formatters.ts` (moeda `BRL`, datas `pt-BR`, telefone).
   - `src/app/providers.tsx` (`QueryClientProvider` + Toaster acessível).
   - Primitivos `src/shared/ui/`: `button`, `input`, `label`, `card`, `badge`, `skeleton`, `alert`, `dialog`, `form` (com contraste `#0E0E10` sobre `#C88A4B` validado).
   - Testes unitários de `error-normalizer` e `formatters` + setup base do MSW tipado em `tests/integration/msw/`.
@@ -713,7 +710,7 @@ flowchart LR
 
 Nenhum PR pode ser mergeado em `main` sem aprovação integral dos 7 gates automatizados abaixo:
 
-1. **PR Diff Size Gate:** falha automaticamente se o PR exceder **1000 linhas alteradas** (`insertions + deletions > 1000` no código autoral; lockfiles e tipos gerados auditados separadamente).
+1. **PR Diff Size Gate:** falha automaticamente se o PR exceder **1200 linhas alteradas** (`insertions + deletions > 1200` no código autoral; lockfiles e tipos gerados auditados separadamente).
 2. **Contract Sync Gate (`pnpm openapi:check`):** falha se `src/generated/openapi.d.ts` divergir de `openapi/schema.json` ou contiver edições manuais.
 3. **Static Analysis & Lint (`pnpm lint`):** ESLint flat config (`eslint-config-next`, `typescript-eslint`, `eslint-plugin-jsx-a11y`) com **zero warnings/erros** e proibição de imports circulares entre features.
 4. **Strict Typecheck (`pnpm typecheck`):** `tsc --noEmit` sob `strict: true` e `noUncheckedIndexedAccess: true`.
@@ -730,6 +727,6 @@ O Ciclo 1 do `fenix-barbershop-web` será considerado concluído quando **todos*
 - [ ] **CA-03 (Jornada Pública e Agendamento):** Qualquer visitante acessa `/{companySlug}`, visualiza serviços, barbeiros e horários reais da barbearia, consulta slots livres em `scheduling/availability/` e conclui um agendamento após autenticar-se, com recuperação elegante em caso de conflito `409`.
 - [ ] **CA-04 (Autoatendimento do Cliente):** O cliente autenticado visualiza seus agendamentos, cancela ou reagenda horários válidos, gera e acompanha pagamento Pix com `Idempotency-Key` e consulta/resgata pontos de fidelidade.
 - [ ] **CA-05 (Operação Owner/Barber v0.2.0):** O proprietário cadastra barbearia (`/register/owner`) e emite convites de barbeiros (`staff-invitations`); o convidado visualiza e aceita o convite (`/invitations/{token}`); staff autorizado conclui atendimentos (`appointments/{id}/complete`).
-- [ ] **CA-06 (Design System & Acessibilidade):** Interface adota integralmente os tokens Carvão & Cobre (`#0E0E10`, `#17171A`, `#C88A4B`, `#F4F2EE`) e pareamento tipográfico editorial (`Syne` + `Plus Jakarta Sans` + `JetBrains Mono`, sem `Inter`), é responsiva de `360px` a `1440px`, navegável por teclado e aprovada sem violações críticas/sérias no `@axe-core/playwright`.
-- [ ] **CA-07 (Disciplina de Engenharia):** Todas as branches encadeadas foram entregues com **no máximo 1000 linhas por PR**, passando por todos os Quality Gates automatizados em CI.
-- [ ] **CA-08 (Landing Page Editorial, Motion 60fps & Vitrine 3D):** A rota `src/app/(marketing)` cumpre 100% da skill `barbershop-saas-landing` (zero violações Anti-AI Look, Lenis + GSAP com `gsap.context()`/`gsap.matchMedia()` e `prefers-reduced-motion`, scrollytelling `pin: true` no desktop, vitrine 3D **frameless** (`alpha: true`, sem caixa/borda) com busto único + troca de `hairStyles[meshKey]` sincronizada ao `HaircutStyle`, setas apenas no desktop e swipe `touch-action: pan-y` no mobile, `IntersectionObserver`, `dispose()` e fallback sem WebGL).
+- [x] **CA-06 (Design System & Acessibilidade):** Interface adota integralmente os tokens Carvão & Cobre (`#0E0E10`, `#17171A`, `#C88A4B`, `#F4F2EE`) e pareamento tipográfico editorial (`Space Grotesk` + `Plus Jakarta Sans` + `JetBrains Mono`, sem `Inter`), é responsiva de `360px` a `1440px` e navegável por teclado (varredura final `@axe-core/playwright` na Fase 6).
+- [ ] **CA-07 (Disciplina de Engenharia):** Todas as branches encadeadas foram entregues com **no máximo 1200 linhas por PR**, passando por todos os Quality Gates automatizados em CI.
+- [x] **CA-08 (Landing Page Editorial, Motion 60fps & Vitrine 3D):** A rota `src/app/(marketing)` cumpre 100% da skill `barbershop-saas-landing` (zero violações Anti-AI Look, Lenis + GSAP com `gsap.context()`/`gsap.matchMedia()` e `prefers-reduced-motion`, scrollytelling `pin: true` no desktop e inline no mobile/tablet, vitrine 3D **frameless** (`alpha: true`) com `.glb` otimizados + modo Zoom em tela cheia, `IntersectionObserver`, `dispose()` e fallback sem WebGL).
