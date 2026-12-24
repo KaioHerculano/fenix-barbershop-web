@@ -8,6 +8,7 @@ export interface HaircutStyle {
   readonly preco: string;
   readonly categoria: string;
   readonly meshKey: HaircutMeshKey;
+  readonly imageSrc: string;
   readonly barber: string;
   readonly slots: readonly string[];
 }
@@ -21,6 +22,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     preco: "R$ 75,00",
     categoria: "Fade & Navalhado",
     meshKey: "midFade",
+    imageSrc: "/images/haircuts/mid-fade.jpg",
     barber: "Arthur M.",
     slots: ["14:00", "15:15", "16:30", "17:45"],
   },
@@ -32,6 +34,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     preco: "R$ 55,00",
     categoria: "Máquina & Acabamento",
     meshKey: "buzzCut",
+    imageSrc: "/images/haircuts/buzz-cut.jpg",
     barber: "Rafael V.",
     slots: ["13:30", "14:45", "16:00", "18:15"],
   },
@@ -43,6 +46,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     preco: "R$ 90,00",
     categoria: "Tesoura & Modelagem",
     meshKey: "pompadour",
+    imageSrc: "/images/haircuts/pompadour.jpg",
     barber: "Lucas S.",
     slots: ["14:15", "15:30", "17:00", "19:00"],
   },
@@ -54,6 +58,7 @@ export const HAIRCUT_STYLES: readonly HaircutStyle[] = [
     preco: "R$ 85,00",
     categoria: "Visagismo & Taper",
     meshKey: "mullet",
+    imageSrc: "/images/haircuts/mullet.jpg",
     barber: "Arthur M.",
     slots: ["13:45", "15:00", "16:45", "18:30"],
   },
