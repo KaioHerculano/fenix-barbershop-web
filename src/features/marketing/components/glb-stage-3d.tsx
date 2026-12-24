@@ -6,6 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { gsap, isReducedMotionPreferred } from "@/features/marketing/motion";
 import { disposeObject3D } from "@/features/marketing/three/sculptural-bust";
 import { cn } from "@/shared/lib/cn";
 
@@ -17,6 +18,7 @@ interface GlbStage3DProps {
   readonly autoRotateSpeed?: number;
   readonly bottomFade?: boolean;
   readonly studioHalo?: boolean;
+  readonly expanded?: boolean;
   readonly className?: string;
   readonly testId?: string;
 }
@@ -48,11 +50,15 @@ export function GlbStage3D({
   autoRotateSpeed = 0.75,
   bottomFade = false,
   studioHalo = true,
+  expanded = false,
   className,
   testId = "glb-stage-3d",
 }: GlbStage3DProps) {
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const loaderRef = useRef<GLTFLoader | null>(null);
   const cacheRef = useRef<Map<string, THREE.Group>>(new Map());
   const activeSrcRef = useRef<string>(modelSrc);
@@ -85,14 +91,15 @@ export function GlbStage3D({
     renderer.toneMappingExposure = 0.95;
 
     const getSize = () => ({
-      w: Math.max(host.clientWidth, 280),
-      h: Math.max(host.clientHeight, 320),
+      w: Math.max(host.clientWidth, 160),
+      h: Math.max(host.clientHeight, 160),
     });
     const { w, h } = getSize();
     renderer.setSize(w, h);
     renderer.domElement.style.touchAction = "pan-y";
     renderer.domElement.className = "block h-full w-full outline-none";
     host.appendChild(renderer.domElement);
+    rendererRef.current = renderer;
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
@@ -104,6 +111,7 @@ export function GlbStage3D({
 
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 30);
     camera.position.set(0, 0.06, 4.35);
+    cameraRef.current = camera;
 
     const key = new THREE.DirectionalLight(0xe09f5a, 1.45);
     key.position.set(3, 3.5, 3.5);
@@ -128,6 +136,7 @@ export function GlbStage3D({
     controls.maxPolarAngle = Math.PI / 2.15;
     controls.autoRotate = false;
     controls.autoRotateSpeed = autoRotateSpeed;
+    controlsRef.current = controls;
 
     let rafId = 0;
     let inView = true;
@@ -181,6 +190,13 @@ export function GlbStage3D({
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("resize", onResize);
     renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => onResize())
+        : null;
+    resizeObserver?.observe(host);
+
     syncLoop();
 
     const cache = cacheRef.current;
@@ -189,6 +205,7 @@ export function GlbStage3D({
       inView = false;
       syncLoop();
       observer.disconnect();
+      resizeObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", onResize);
       renderer.domElement.removeEventListener(
@@ -209,9 +226,60 @@ export function GlbStage3D({
         host.removeChild(renderer.domElement);
       }
       sceneRef.current = null;
+      cameraRef.current = null;
+      controlsRef.current = null;
+      rendererRef.current = null;
       loaderRef.current = null;
     };
   }, [autoRotateSpeed]);
+
+  // Alterna câmera e OrbitControls ao expandir para inspeção em tela cheia
+  useEffect(() => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    const renderer = rendererRef.current;
+    if (!camera || !controls || !renderer) return;
+
+    const reduceMotion = isReducedMotionPreferred();
+    gsap.killTweensOf(camera.position);
+
+    if (expanded) {
+      controls.enableZoom = true;
+      controls.minDistance = 2.0;
+      controls.maxDistance = 5.2;
+      controls.minPolarAngle = Math.PI / 3.2;
+      controls.maxPolarAngle = Math.PI / 1.65;
+      renderer.domElement.style.touchAction = "none";
+
+      if (reduceMotion) {
+        camera.position.z = 3.15;
+      } else {
+        gsap.to(camera.position, {
+          z: 3.15,
+          duration: 0.65,
+          ease: "expo.out",
+        });
+      }
+    } else {
+      controls.enableZoom = false;
+      controls.minPolarAngle = Math.PI / 2.15;
+      controls.maxPolarAngle = Math.PI / 2.15;
+      controls.target.set(0, 0, 0);
+      renderer.domElement.style.touchAction = "pan-y";
+
+      if (reduceMotion) {
+        camera.position.set(0, 0.06, 4.35);
+      } else {
+        gsap.to(camera.position, {
+          x: 0,
+          y: 0.06,
+          z: 4.35,
+          duration: 0.45,
+          ease: "power3.out",
+        });
+      }
+    }
+  }, [expanded]);
 
   // Carrega e alterna .glb em cache sem recriar cena
   useEffect(() => {
@@ -270,7 +338,7 @@ export function GlbStage3D({
     <div
       data-testid={testId}
       className={cn("relative w-full select-none", className)}
-      style={{ touchAction: "pan-y" }}
+      style={{ touchAction: expanded ? "none" : "pan-y" }}
     >
       {studioHalo ? (
         <div
@@ -321,10 +389,10 @@ export function GlbStage3D({
       <div
         ref={canvasHostRef}
         className={cn(
-          "relative z-10 h-full w-full cursor-grab transition-opacity duration-500 active:cursor-grabbing",
+          "relative z-10 h-full w-full cursor-grab overflow-hidden transition-opacity duration-500 active:cursor-grabbing",
           modelReady && !webglFailed ? "opacity-100" : "opacity-0",
         )}
-        style={{ touchAction: "pan-y" }}
+        style={{ touchAction: expanded ? "none" : "pan-y" }}
       />
       {bottomFade ? (
         <div
