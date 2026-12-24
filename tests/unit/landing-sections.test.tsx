@@ -41,14 +41,18 @@ describe("Landing page Phase L4 sections", () => {
 
     const { unmount } = render(<SaasScrollytelling />);
 
-    expect(screen.getByText("CONFIRMADO EM 38 SEGUNDOS")).toBeInTheDocument();
+    expect(
+      screen.getByText("Agendamento confirmado em 38 segundos"),
+    ).toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", {
         name: /pagamento antecipado que zera faltas/i,
       }),
     );
-    expect(screen.getByText("PAGO & VERIFICADO")).toBeInTheDocument();
+    expect(
+      screen.getByText("Pagamento confirmado · horário garantido"),
+    ).toBeInTheDocument();
 
     unmount();
     expect(revertMock).toHaveBeenCalled();

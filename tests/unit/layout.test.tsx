@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/font/google", () => ({
-  Syne: () => ({ variable: "--font-syne" }),
+  Space_Grotesk: () => ({ variable: "--font-space-grotesk" }),
   Plus_Jakarta_Sans: () => ({ variable: "--font-plus-jakarta" }),
   JetBrains_Mono: () => ({ variable: "--font-jetbrains-mono" }),
 }));
@@ -69,7 +69,7 @@ describe("RootLayout metadata configuration", () => {
     expect(css).not.toMatch(/Inter|Roboto|Arial/);
     expect(css).toContain("#0e0e10");
     expect(css).toContain("#c88a4b");
-    expect(css).toContain("--font-syne");
+    expect(css).toContain("--font-space-grotesk");
     expect(css).toContain("--font-plus-jakarta");
     expect(css).toContain("--font-jetbrains-mono");
   });
