@@ -111,7 +111,7 @@ export function MagneticButton({
   };
 
   const baseClassName = cn(
-    "group relative isolate inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden px-5 py-3 font-mono text-xs font-semibold uppercase tracking-widest transition-colors will-change-transform",
+    "group relative isolate inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-md px-5 py-2.5 text-sm font-semibold transition-colors will-change-transform",
     variant === "primary"
       ? "bg-primary text-primary-foreground"
       : "border border-border bg-surface text-foreground hover:border-primary/60",

@@ -15,7 +15,7 @@ interface ScrollyStep {
   readonly tag: string;
   readonly title: string;
   readonly description: string;
-  readonly endpoint: string;
+  readonly summaryLabel: string;
   readonly highlight: string;
   readonly status: string;
 }
@@ -27,19 +27,19 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Disponibilidade real sem troca de mensagens.",
     description:
       "O cliente escolhe barbeiro, serviço compatível e horário livre direto no navegador, sem depender de resposta manual no WhatsApp.",
-    endpoint: "GET /companies/sua-barbearia/scheduling/availability/",
-    highlight: "Slots livres: 14:00 · 15:15 · 16:30 · 17:45",
-    status: "CONFIRMADO EM 38 SEGUNDOS",
+    summaryLabel: "Agenda de Hoje · Arthur M.",
+    highlight: "Horários livres: 14:00 · 15:15 · 16:30 · 17:45",
+    status: "Agendamento confirmado em 38 segundos",
   },
   {
     id: "pix",
-    tag: "02 / PIX IDEMPOTENTE",
+    tag: "02 / PIX NA CONFIRMAÇÃO",
     title: "Pagamento antecipado que zera faltas.",
     description:
-      "QR Code gerado na confirmação com chave idempotente para evitar cobrança duplicada e atualização automática de status.",
-    endpoint: "POST /payments/create/ [Idempotency-Key]",
-    highlight: "QR Code Pix ativo · expiração em 15:00",
-    status: "PAGO & VERIFICADO",
+      "QR Code gerado na confirmação com proteção contra cobrança duplicada e atualização automática de status.",
+    summaryLabel: "Cobrança Pix · Mid Fade Navalhado (R$ 75,00)",
+    highlight: "QR Code gerado na hora · confirmação automática",
+    status: "Pagamento confirmado · horário garantido",
   },
   {
     id: "fidelidade",
@@ -47,9 +47,9 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Pontos acumulados a cada atendimento.",
     description:
       "Seus clientes acompanham saldo, extrato e resgatam cortes direto na plataforma sem precisar de cartão físico.",
-    endpoint: "GET /loyalty/me/?company_slug=sua-barbearia",
+    summaryLabel: "Cartão Digital · Cliente Lucas F.",
     highlight: "Saldo atual: 480 pts (+80 pts no último corte)",
-    status: "RESGATE DISPONÍVEL: CORTE CORTESIA",
+    status: "Corte cortesia liberado para resgate",
   },
   {
     id: "equipe",
@@ -57,22 +57,26 @@ const SCROLLY_STEPS: readonly ScrollyStep[] = [
     title: "Convide barbeiros por link em segundos.",
     description:
       "O proprietário emite convites com os serviços habilitados e cada barbeiro entra com sua própria conta para concluir atendimentos.",
-    endpoint: "POST /companies/sua-barbearia/staff-invitations/",
-    highlight: "Convite emitido · vínculo de especialidades ativo",
-    status: "EQUIPE CONECTADA",
+    summaryLabel: "Convite de Barbeiro · Rafael V.",
+    highlight: "Serviços vinculados: Fade, Barba e Visagismo",
+    status: "Barbeiro ativo na agenda da casa",
   },
 ];
 
 export function SaasScrollytelling() {
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const stepsColRef = useRef<HTMLDivElement | null>(null);
   const pinTargetRef = useRef<HTMLDivElement | null>(null);
   const stepRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
+    const grid = gridRef.current;
+    const stepsCol = stepsColRef.current;
     const pinTarget = pinTargetRef.current;
-    if (!section || !pinTarget) return;
+    if (!section || !grid || !stepsCol || !pinTarget) return;
 
     registerGsapPlugins();
 
@@ -91,11 +95,13 @@ export function SaasScrollytelling() {
           }
 
           ScrollTrigger.create({
-            trigger: section,
-            start: "top 110px",
-            end: "bottom 75%",
+            trigger: grid,
+            start: "top 112px",
+            end: () =>
+              `+=${Math.max(0, stepsCol.offsetHeight - pinTarget.offsetHeight)}`,
             pin: pinTarget,
             pinSpacing: false,
+            invalidateOnRefresh: true,
           });
 
           stepRefs.current.forEach((el, index) => {
@@ -141,8 +147,11 @@ export function SaasScrollytelling() {
           </MaskedReveal>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="space-y-4 lg:col-span-6">
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
+        >
+          <div ref={stepsColRef} className="space-y-4 lg:col-span-6">
             {SCROLLY_STEPS.map((step, index) => {
               const isActive = index === activeIndex;
               return (
@@ -155,7 +164,7 @@ export function SaasScrollytelling() {
                   onClick={() => setActiveIndex(index)}
                   aria-pressed={isActive}
                   className={cn(
-                    "w-full border p-6 text-left transition-colors",
+                    "w-full rounded-xl border p-6 text-left transition-colors",
                     isActive
                       ? "border-primary bg-surface"
                       : "border-border bg-background hover:bg-surface/60",
@@ -180,33 +189,37 @@ export function SaasScrollytelling() {
             })}
           </div>
 
-          <div
-            ref={pinTargetRef}
-            className="border-border bg-surface border p-6 sm:p-8 lg:col-span-6"
-          >
-            <div className="border-border mb-6 flex items-center justify-between border-b pb-4">
-              <span className="text-primary font-mono text-xs tracking-widest uppercase">
-                {currentStep.tag}
-              </span>
-              <span className="text-muted-foreground font-mono text-xs">
-                fenix.app/sua-barbearia
-              </span>
-            </div>
-
-            <h3 className="font-display text-foreground text-2xl font-bold">
-              {currentStep.title}
-            </h3>
-            <p className="text-muted-foreground mt-2 mb-6 text-sm leading-relaxed">
-              {currentStep.description}
-            </p>
-
+          <div className="lg:col-span-6">
             <div
-              aria-live="polite"
-              className="border-border bg-background space-y-3 border p-5 font-mono text-xs"
+              ref={pinTargetRef}
+              className="border-border bg-surface rounded-xl border p-6 sm:p-8"
             >
-              <p className="text-primary break-all">{currentStep.endpoint}</p>
-              <p className="text-foreground">{currentStep.highlight}</p>
-              <p className="text-success font-semibold">{currentStep.status}</p>
+              <div className="border-border mb-6 flex items-center justify-between border-b pb-4">
+                <span className="text-primary font-mono text-xs tracking-widest uppercase">
+                  {currentStep.tag}
+                </span>
+                <span className="text-muted-foreground font-mono text-xs">
+                  fenix.app/sua-barbearia
+                </span>
+              </div>
+
+              <h3 className="font-display text-foreground text-2xl font-bold">
+                {currentStep.title}
+              </h3>
+              <p className="text-muted-foreground mt-2 mb-6 text-sm leading-relaxed">
+                {currentStep.description}
+              </p>
+
+              <div
+                aria-live="polite"
+                className="border-border bg-background space-y-3 rounded-lg border p-5 font-mono text-xs"
+              >
+                <p className="text-primary">{currentStep.summaryLabel}</p>
+                <p className="text-foreground">{currentStep.highlight}</p>
+                <p className="text-success font-semibold">
+                  {currentStep.status}
+                </p>
+              </div>
             </div>
           </div>
         </div>

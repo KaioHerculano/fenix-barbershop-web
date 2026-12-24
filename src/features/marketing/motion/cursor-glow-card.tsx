@@ -39,7 +39,7 @@ export function CursorGlowCard({
       ref={cardRef}
       onPointerMove={handlePointerMove}
       className={cn(
-        "group border-border bg-surface hover:border-primary/45 relative overflow-hidden border transition-colors duration-200",
+        "group border-border bg-surface hover:border-primary/45 relative overflow-hidden rounded-xl border transition-colors duration-200",
         className,
       )}
       {...props}

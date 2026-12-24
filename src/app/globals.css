@@ -15,10 +15,10 @@
   --warning: #c88a4b;
   --destructive: #c25450;
   --font-sans-stack:
-    var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display-stack: var(--font-syne), ui-sans-serif, sans-serif;
+    "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display-stack: "Space Grotesk Variable", ui-sans-serif, sans-serif;
   --font-mono-stack:
-    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+    "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @theme inline {
