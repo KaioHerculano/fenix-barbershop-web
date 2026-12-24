@@ -41,8 +41,9 @@ const IMPACT_METRICS: readonly ImpactMetric[] = [
 const EDITORIAL_PILLARS = [
   {
     index: "01",
-    title: "Sem comissão sobre seus cortes",
-    detail: "Receita integral para a barbearia com operação direta.",
+    title: "Taxas transparentes e flexíveis",
+    detail:
+      "Opere sem mensalidade (5% por pagamento) ou ative o plano Pro a partir de R$ 9,90/mês para pagar taxa mínima de 1%.",
   },
   {
     index: "02",
@@ -51,8 +52,9 @@ const EDITORIAL_PILLARS = [
   },
   {
     index: "03",
-    title: "Segurança BFF & Isolamento por Slug",
-    detail: "Sessões protegidas e dados separados por barbearia.",
+    title: "Vitrine própria e dados isolados",
+    detail:
+      "Cada barbearia opera em sua própria página exclusiva com total segurança.",
   },
 ] as const;
 
@@ -134,7 +136,7 @@ export function EditorialImpactSection() {
         </div>
 
         {/* Faixa de métricas em tabular-nums com hairlines 1px */}
-        <div className="border-border bg-surface mb-12 grid grid-cols-1 divide-y border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="border-border bg-surface mb-12 grid grid-cols-1 divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {IMPACT_METRICS.map((metric, index) => (
             <div key={metric.label} className="p-8">
               <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
@@ -184,7 +186,7 @@ export function EditorialImpactSection() {
             <div className="flex min-h-[220px] flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-primary font-mono text-xs tracking-widest uppercase">
-                  Pix Idempotente
+                  Pix na Confirmação
                 </span>
                 <QrCode
                   className="text-primary size-5"
@@ -196,8 +198,8 @@ export function EditorialImpactSection() {
                   Cobrança segura sem duplicidade
                 </h3>
                 <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                  QR Code gerado na hora com chave idempotente e atualização
-                  automática do status de pagamento.
+                  QR Code gerado na hora com proteção contra cobrança duplicada
+                  e atualização automática do status de pagamento.
                 </p>
               </div>
             </div>

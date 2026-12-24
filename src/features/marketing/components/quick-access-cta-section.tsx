@@ -54,7 +54,7 @@ export function QuickAccessCtaSection() {
             className="mt-8 flex max-w-lg flex-col gap-3 sm:flex-row"
             noValidate
           >
-            <div className="border-border bg-surface focus-within:border-primary flex flex-1 items-center border px-4">
+            <div className="border-border bg-surface focus-within:border-primary flex flex-1 items-center rounded-md border px-4">
               <span className="text-muted-foreground mr-1 font-mono text-xs">
                 fenix.app/
               </span>
@@ -72,7 +72,7 @@ export function QuickAccessCtaSection() {
             </div>
             <button
               type="submit"
-              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground min-h-11 border px-6 py-3 font-mono text-xs font-semibold tracking-wider uppercase transition-colors"
+              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground min-h-11 rounded-md border px-6 py-3 text-sm font-semibold transition-colors"
             >
               Abrir Vitrine
             </button>
@@ -85,7 +85,7 @@ export function QuickAccessCtaSection() {
           ) : null}
         </div>
 
-        <div className="border-border bg-surface border p-8 sm:p-10 lg:col-span-6">
+        <div className="border-border bg-surface rounded-xl border p-8 sm:p-10 lg:col-span-6">
           <p className="text-primary font-mono text-xs tracking-widest uppercase">
             Para Proprietários
           </p>
