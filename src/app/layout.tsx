@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans, Syne } from "next/font/google";
+import {
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Space_Grotesk,
+} from "next/font/google";
 import type { ReactNode } from "react";
 import { resolveMetadataBase } from "@/shared/config/env";
 import { cn } from "@/shared/lib/cn";
 import { GrainOverlay } from "@/shared/ui/grain-overlay";
 import "./globals.css";
 
-const syne = Syne({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
+  weight: ["500", "600", "700"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
@@ -63,7 +67,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       lang="pt-BR"
       className={cn(
         "dark",
-        syne.variable,
+        spaceGrotesk.variable,
         plusJakartaSans.variable,
         jetbrainsMono.variable,
       )}
