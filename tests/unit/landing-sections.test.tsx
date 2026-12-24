@@ -30,29 +30,54 @@ vi.mock("gsap/ScrollTrigger", () => ({
   },
 }));
 
-describe("Landing page Phase L4 sections", () => {
+describe("Landing page 3D scrollytelling & sections", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("SaasScrollytelling switches active step on click and reverts gsap context", async () => {
+  it("SaasScrollytelling renders frameless 3D objects and micro-controls for all 4 steps", async () => {
     const { SaasScrollytelling } =
       await import("@/features/marketing/components/saas-scrollytelling");
 
     const { unmount } = render(<SaasScrollytelling />);
 
-    expect(
-      screen.getByText("Agendamento confirmado em 38 segundos"),
-    ).toBeInTheDocument();
+    // 01 / Agenda 24h
+    expect(screen.getByTestId("widget-agenda")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "14:00" })).toBeInTheDocument();
 
+    // 02 / Pix na Confirmação
     fireEvent.click(
       screen.getByRole("button", {
         name: /pagamento antecipado que zera faltas/i,
       }),
     );
-    expect(
-      screen.getByText("Pagamento confirmado · horário garantido"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("widget-pix")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Simular pagamento Pix" }),
+    );
+    expect(screen.getByText("PAGO & CONFIRMADO")).toBeInTheDocument();
+
+    // 03 / Fidelidade Automática
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /pontos acumulados a cada atendimento/i,
+      }),
+    );
+    expect(screen.getByTestId("widget-fidelidade")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /6 \/ 8 selos/i }));
+    expect(screen.getByText(/7 \/ 8 selos/i)).toBeInTheDocument();
+
+    // 04 / Equipe por Convite
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /convide barbeiros por link em segundos/i,
+      }),
+    );
+    expect(screen.getByTestId("widget-equipe")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Copiar link de convite" }),
+    );
+    expect(screen.getByText("Link de convite copiado")).toBeInTheDocument();
 
     unmount();
     expect(revertMock).toHaveBeenCalled();
