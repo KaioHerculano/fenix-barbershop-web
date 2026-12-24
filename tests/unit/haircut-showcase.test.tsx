@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HAIRCUT_STYLES } from "@/shared/config/haircuts";
 
@@ -14,6 +20,7 @@ vi.mock("three", async () => {
 
 describe("HaircutStage3D & HAIRCUT_STYLES", () => {
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
   });
 
@@ -72,5 +79,37 @@ describe("HaircutStage3D & HAIRCUT_STYLES", () => {
       changedTouches: [{ clientX: 120, clientY: 105 }],
     });
     expect(onNext).toHaveBeenCalledTimes(3);
+  });
+
+  it("opens fullscreen 3D zoom inspection mode and closes on Escape", async () => {
+    const { HaircutStage3D } =
+      await import("@/features/marketing/components/haircut-stage-3d");
+
+    render(
+      <HaircutStage3D
+        activeStyle={HAIRCUT_STYLES[0]!}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ampliar modelo 3D em tela cheia" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Fechar visualização 3D" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/arraste para girar · scroll ou pinça para zoom/i),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: "Fechar visualização 3D" }),
+      ).not.toBeInTheDocument();
+    });
   });
 });
