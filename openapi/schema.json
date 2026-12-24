@@ -1,0 +1,3339 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Fênix BarberShop API",
+        "version": "0.2.0",
+        "description": "API do sistema de gestão da Fênix BarberShop."
+    },
+    "paths": {
+        "/api/v1/accounts/login/": {
+            "post": {
+                "operationId": "v1_accounts_login_create",
+                "description": "Autentica o usuario por e-mail e senha, retornando tokens JWT.",
+                "summary": "Login",
+                "tags": [
+                    "Autenticação"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenObtainPair"
+                            },
+                            "examples": {
+                                "Login": {
+                                    "value": {
+                                        "email": "owner@example.com",
+                                        "password": "StrongPass123!"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenObtainPair"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenObtainPair"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "refresh": {
+                                            "type": "string"
+                                        },
+                                        "access": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Credenciais invalidas."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/me/": {
+            "get": {
+                "operationId": "v1_accounts_me_retrieve",
+                "description": "Retorna ou atualiza dados basicos do usuario autenticado.",
+                "summary": "Perfil do usuario autenticado",
+                "tags": [
+                    "Cadastro"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserMe"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Erros de validacao na atualizacao."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1_accounts_me_partial_update",
+                "description": "Retorna ou atualiza dados basicos do usuario autenticado.",
+                "summary": "Perfil do usuario autenticado",
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserMeUpdate"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserMeUpdate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedUserMeUpdate"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserMe"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Erros de validacao na atualizacao."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/password-reset/": {
+            "post": {
+                "operationId": "v1_accounts_password_reset_create",
+                "description": "Gera token de recuperacao e dispara e-mail transacional quando o e-mail existe.",
+                "summary": "Solicitar recuperacao de senha",
+                "tags": [
+                    "Autenticação"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequest"
+                            },
+                            "examples": {
+                                "Solicitacao": {
+                                    "value": {
+                                        "email": "cliente@example.com"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "E-mail invalido."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/password-reset/confirm/": {
+            "post": {
+                "operationId": "v1_accounts_password_reset_confirm_create",
+                "description": "Recebe uid, token e nova senha para concluir a recuperacao.",
+                "summary": "Confirmar nova senha",
+                "tags": [
+                    "Autenticação"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirm"
+                            },
+                            "examples": {
+                                "Confirmacao": {
+                                    "value": {
+                                        "uidb64": "MQ",
+                                        "token": "token-gerado",
+                                        "new_password": "NewStrong123!",
+                                        "new_password_confirmation": "NewStrong123!"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirm"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PasswordResetConfirm"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Token invalido, expirado ou senhas divergentes."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/register/customer/": {
+            "post": {
+                "operationId": "v1_accounts_register_customer_create",
+                "description": "Cria uma conta de cliente e o perfil usado para agendamentos.",
+                "summary": "Cadastro de cliente",
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomerRegistration"
+                            },
+                            "examples": {
+                                "Cliente": {
+                                    "value": {
+                                        "full_name": "Cliente Fenix",
+                                        "email": "cliente@example.com",
+                                        "phone": "65999999999",
+                                        "password": "StrongPass123!",
+                                        "password_confirmation": "StrongPass123!"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomerRegistration"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CustomerRegistration"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Erros de validacao, como senhas divergentes."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "E-mail ja em uso."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/register/owner/": {
+            "post": {
+                "operationId": "v1_accounts_register_owner_create",
+                "description": "Cria uma empresa e o usuario administrador principal com role OWNER.",
+                "summary": "Cadastro de owner e empresa",
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OwnerRegistration"
+                            },
+                            "examples": {
+                                "Owner": {
+                                    "value": {
+                                        "company_name": "Fenix BarberShop",
+                                        "company_slug": "fenix-barbershop",
+                                        "full_name": "Owner Fenix",
+                                        "email": "owner@example.com",
+                                        "password": "StrongPass123!"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OwnerRegistration"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OwnerRegistration"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Erros de validacao nos dados enviados."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "E-mail ou slug da empresa ja em uso."
+                    }
+                }
+            }
+        },
+        "/api/v1/accounts/token/refresh/": {
+            "post": {
+                "operationId": "v1_accounts_token_refresh_create",
+                "description": "Recebe um refresh token valido e retorna um novo access token.",
+                "summary": "Renovar access token",
+                "tags": [
+                    "Autenticação"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            },
+                            "examples": {
+                                "Refresh": {
+                                    "value": {
+                                        "refresh": "jwt-refresh-token"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TokenRefresh"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "access": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Refresh token invalido ou expirado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/appointments/": {
+            "get": {
+                "operationId": "v1_companies_appointments_list",
+                "description": "Lista agendamentos do usuario autenticado ou cria um novo agendamento confirmado.",
+                "summary": "Listar ou criar meus agendamentos",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Appointment"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Dados invalidos ou conflito de horario."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa, barbeiro ou servico nao encontrado."
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1_companies_appointments_create",
+                "description": "Lista agendamentos do usuario autenticado ou cria um novo agendamento confirmado.",
+                "summary": "Listar ou criar meus agendamentos",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppointmentCreate"
+                            },
+                            "examples": {
+                                "CriarAgendamento": {
+                                    "value": {
+                                        "service_id": "00000000-0000-0000-0000-000000000000",
+                                        "barber_id": "00000000-0000-0000-0000-000000000000",
+                                        "appointment_date": "2026-07-23",
+                                        "start_time": "09:00",
+                                        "notes": "Cliente prefere atendimento rapido."
+                                    },
+                                    "summary": "Criar agendamento"
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppointmentCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AppointmentCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Appointment"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Dados invalidos ou conflito de horario."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa, barbeiro ou servico nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/appointments/{appointment_id}/": {
+            "get": {
+                "operationId": "v1_companies_appointments_retrieve",
+                "description": "Retorna um agendamento do usuario autenticado.",
+                "summary": "Detalhar meu agendamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "appointment_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do agendamento.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/appointments/{appointment_id}/cancel/": {
+            "patch": {
+                "operationId": "v1_companies_appointments_cancel_partial_update",
+                "description": "Cancela um agendamento do usuario autenticado quando o status permite.",
+                "summary": "Cancelar meu agendamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "appointment_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do agendamento.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Cancelamento nao permitido para o status atual."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/appointments/{appointment_id}/complete/": {
+            "patch": {
+                "operationId": "v1_companies_appointments_complete_partial_update",
+                "description": "Marca um agendamento como concluido. Apenas owner da empresa ou barbeiro responsavel podem concluir. A conclusao dispara pontos de fidelidade uma unica vez.",
+                "summary": "Concluir agendamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "appointment_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do agendamento.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointment"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Conclusao nao permitida para o status atual."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario sem permissao para concluir o agendamento."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/appointments/{appointment_id}/reschedule/": {
+            "patch": {
+                "operationId": "v1_companies_appointments_reschedule_partial_update",
+                "description": "Reagenda um compromisso aplicando as mesmas regras de disponibilidade.",
+                "summary": "Reagendar meu agendamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "appointment_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do agendamento.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointmentReschedule"
+                            },
+                            "examples": {
+                                "Reagendar": {
+                                    "value": {
+                                        "appointment_date": "2026-07-24",
+                                        "start_time": "10:30"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointmentReschedule"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedAppointmentReschedule"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Appointment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Reagendamento invalido ou horario indisponivel."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/barbers/": {
+            "get": {
+                "operationId": "v1_companies_barbers_list",
+                "description": "Retorna os barbeiros ativos vinculados à barbearia.",
+                "summary": "Listar barbeiros ativos",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Barber"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa nao encontrada."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/barbers/{barber_id}/": {
+            "get": {
+                "operationId": "v1_companies_barbers_retrieve",
+                "description": "Retorna os dados públicos de um barbeiro ativo da barbearia.",
+                "summary": "Detalhar barbeiro",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "barber_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do barbeiro.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Barber"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa ou barbeiro nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/barbers/{barber_id}/services/": {
+            "get": {
+                "operationId": "v1_companies_barbers_services_list",
+                "description": "Retorna os serviços ativos que o barbeiro executa na barbearia.",
+                "summary": "Listar serviços do barbeiro",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "barber_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do barbeiro.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Service"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa ou barbeiro nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/scheduling/availability/": {
+            "get": {
+                "operationId": "v1_companies_scheduling_availability_list",
+                "description": "Retorna horarios disponiveis para servico, barbeiro e data informados.",
+                "summary": "Listar horarios disponiveis",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "barber_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID do barbeiro que executara o servico.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da barbearia.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "date",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Data desejada no formato YYYY-MM-DD.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "service_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID do servico desejado.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Agendamento"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AvailabilitySlot"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Parametros de consulta invalidos."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa, barbeiro ou servico nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/services/": {
+            "get": {
+                "operationId": "v1_companies_services_list",
+                "description": "Retorna os serviços ativos disponíveis no catálogo público da barbearia.",
+                "summary": "Listar serviços ativos",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Service"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa nao encontrada."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/services/{service_id}/": {
+            "get": {
+                "operationId": "v1_companies_services_retrieve",
+                "description": "Retorna os dados públicos de um serviço ativo da barbearia.",
+                "summary": "Detalhar serviço",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    },
+                    {
+                        "in": "path",
+                        "name": "service_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do serviço.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Service"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa ou servico nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/staff-invitations/": {
+            "post": {
+                "operationId": "v1_companies_staff_invitations_create",
+                "description": "Cria um convite para um usuario se tornar barbeiro da empresa. Apenas owners da empresa podem usar esta rota. Em desenvolvimento, quando DEBUG=True e RESEND_API_KEY esta vazio, a resposta inclui dev_invitation_url.",
+                "summary": "Convidar barbeiro",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug publico da empresa/barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationCreate"
+                            },
+                            "examples": {
+                                "Convite": {
+                                    "value": {
+                                        "email": "barbeiro@example.com",
+                                        "full_name": "Barbeiro Teste",
+                                        "service_ids": [
+                                            "00000000-0000-0000-0000-000000000000"
+                                        ]
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffInvitation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Dados invalidos para o convite."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario sem permissao para convidar barbeiros."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa nao encontrada."
+                    }
+                }
+            }
+        },
+        "/api/v1/companies/{company_slug}/working-hours/": {
+            "get": {
+                "operationId": "v1_companies_working_hours_list",
+                "description": "Retorna os horários ativos de funcionamento da barbearia.",
+                "summary": "Listar horários de funcionamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Slug público da barbearia.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Catálogo"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/WorkingHour"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa nao encontrada."
+                    }
+                }
+            }
+        },
+        "/api/v1/health/": {
+            "get": {
+                "operationId": "v1_health_retrieve",
+                "description": "Valida a disponibilidade da aplicacao, conectividade com PostgreSQL e conectividade com Redis.",
+                "summary": "Verificar saude da aplicacao",
+                "tags": [
+                    "Sistema"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthCheck"
+                                }
+                            }
+                        },
+                        "description": "Aplicacao e dependencias saudaveis."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HealthCheck"
+                                }
+                            }
+                        },
+                        "description": "Uma ou mais dependencias indisponiveis."
+                    }
+                }
+            }
+        },
+        "/api/v1/invitations/{token}/": {
+            "get": {
+                "operationId": "v1_invitations_retrieve",
+                "description": "Retorna dados publicos do convite identificado pelo token.",
+                "summary": "Detalhar convite",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Token recebido no link de convite.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Cadastro"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffInvitation"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Convite nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/invitations/{token}/accept/": {
+            "post": {
+                "operationId": "v1_invitations_accept_create",
+                "description": "Aceita um convite de barbeiro. Usuario existente deve estar autenticado com o mesmo e-mail do convite. Usuario novo pode informar nome e senha no payload.",
+                "summary": "Aceitar convite",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "token",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Token recebido no link de convite.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Cadastro"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationAccept"
+                            },
+                            "examples": {
+                                "UsuarioNovo": {
+                                    "value": {
+                                        "full_name": "Barbeiro Teste",
+                                        "password": "StrongPass123!",
+                                        "password_confirmation": "StrongPass123!"
+                                    },
+                                    "summary": "Usuario novo"
+                                },
+                                "UsuarioAutenticado": {
+                                    "value": {},
+                                    "summary": "Usuario autenticado"
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationAccept"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StaffInvitationAccept"
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    },
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StaffInvitationAcceptResponse"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Convite invalido, expirado ou payload invalido."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Autenticacao necessaria para aceitar o convite."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Convite pertence a outro e-mail."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Convite nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/loyalty/me/": {
+            "get": {
+                "operationId": "v1_loyalty_me_retrieve",
+                "description": "Retorna saldo total e cartoes fidelidade do usuario autenticado.",
+                "summary": "Consultar meu cartao fidelidade",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Filtra o saldo ou historico por barbearia."
+                    }
+                ],
+                "tags": [
+                    "Fidelidade"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoyaltySummary"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    }
+                }
+            }
+        },
+        "/api/v1/loyalty/redeem/": {
+            "post": {
+                "operationId": "v1_loyalty_redeem_create",
+                "description": "Registra um resgate de pontos quando o usuario possui saldo suficiente.",
+                "summary": "Resgatar pontos",
+                "tags": [
+                    "Fidelidade"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoyaltyRedeem"
+                            },
+                            "examples": {
+                                "Resgate": {
+                                    "value": {
+                                        "company_slug": "fenix-barbershop",
+                                        "points": 3,
+                                        "description": "Resgate de beneficio no balcao"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoyaltyRedeem"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoyaltyRedeem"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LoyaltyTransaction"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Saldo insuficiente ou dados invalidos."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Empresa nao encontrada."
+                    }
+                }
+            }
+        },
+        "/api/v1/loyalty/transactions/": {
+            "get": {
+                "operationId": "v1_loyalty_transactions_list",
+                "description": "Lista ganhos, resgates e ajustes do usuario autenticado.",
+                "summary": "Listar meu historico de pontos",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "company_slug",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Filtra o saldo ou historico por barbearia."
+                    }
+                ],
+                "tags": [
+                    "Fidelidade"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LoyaltyTransaction"
+                                    }
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{payment_id}/": {
+            "get": {
+                "operationId": "v1_payments_retrieve",
+                "description": "Retorna os dados de um pagamento do usuario autenticado.",
+                "summary": "Consultar pagamento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "payment_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Identificador do pagamento.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "Pagamentos"
+                ],
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Payment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Pagamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/create/": {
+            "post": {
+                "operationId": "v1_payments_create_create",
+                "description": "Cria ou retorna o pagamento pendente de um agendamento do usuario autenticado. Quando PAYMENT_GATEWAY=mercado_pago, cria a cobranca Pix no adapter Mercado Pago. Agendamentos cancelados, concluidos, expirados ou ja pagos nao podem gerar novo pagamento.",
+                "summary": "Criar pagamento do agendamento",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Chave opcional para repetir a mesma criacao sem duplicar pagamento."
+                    }
+                ],
+                "tags": [
+                    "Pagamentos"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentCreate"
+                            },
+                            "examples": {
+                                "Pagamento": {
+                                    "value": {
+                                        "appointment_id": "00000000-0000-0000-0000-000000000000"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentCreate"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "jwtAuth": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Payment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Payment"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento invalido ou pagamento nao permitido."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Usuario nao autenticado."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Agendamento nao encontrado."
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/webhook/": {
+            "post": {
+                "operationId": "v1_payments_webhook_create",
+                "description": "Recebe eventos do gateway configurado. Para Mercado Pago, valida assinatura quando MERCADO_PAGO_WEBHOOK_SECRET esta configurado, busca o pagamento no provider e processa o evento com idempotencia. Eventos de pagamento aprovado confirmam apenas agendamentos pendentes.",
+                "summary": "Receber webhook de pagamento",
+                "tags": [
+                    "Pagamentos"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentWebhook"
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentWebhook"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PaymentWebhook"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "No response body"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Payload ou assinatura de webhook invalida."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Pagamento nao encontrado."
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Appointment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "service": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "service_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "barber": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "barber_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "appointment_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "time",
+                        "readOnly": true
+                    },
+                    "end_time": {
+                        "type": "string",
+                        "format": "time",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AppointmentStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "cancelled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "appointment_date",
+                    "barber",
+                    "barber_name",
+                    "cancelled_at",
+                    "company_slug",
+                    "completed_at",
+                    "created_at",
+                    "end_time",
+                    "id",
+                    "notes",
+                    "service",
+                    "service_name",
+                    "start_time",
+                    "status",
+                    "updated_at"
+                ]
+            },
+            "AppointmentCreate": {
+                "type": "object",
+                "properties": {
+                    "service_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "barber_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "appointment_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "notes": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "appointment_date",
+                    "barber_id",
+                    "service_id",
+                    "start_time"
+                ]
+            },
+            "AppointmentStatusEnum": {
+                "enum": [
+                    "pending",
+                    "confirmed",
+                    "cancelled",
+                    "completed",
+                    "expired"
+                ],
+                "type": "string",
+                "description": "* `pending` - Pending\n* `confirmed` - Confirmed\n* `cancelled` - Cancelled\n* `completed` - Completed\n* `expired` - Expired"
+            },
+            "AvailabilitySlot": {
+                "type": "object",
+                "properties": {
+                    "start_time": {
+                        "type": "string"
+                    },
+                    "end_time": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "end_time",
+                    "start_time"
+                ]
+            },
+            "Barber": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Service"
+                        },
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "full_name",
+                    "id",
+                    "services"
+                ]
+            },
+            "CustomerRegistration": {
+                "type": "object",
+                "properties": {
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 20
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "email",
+                    "full_name",
+                    "password",
+                    "password_confirmation"
+                ]
+            },
+            "ErrorDetail": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "details": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "code",
+                    "message"
+                ]
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                },
+                "required": [
+                    "error"
+                ]
+            },
+            "HealthCheck": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/HealthCheckStatusEnum"
+                    },
+                    "checks": {
+                        "$ref": "#/components/schemas/HealthCheckChecks"
+                    }
+                },
+                "required": [
+                    "checks",
+                    "status"
+                ]
+            },
+            "HealthCheckChecks": {
+                "type": "object",
+                "properties": {
+                    "app": {
+                        "$ref": "#/components/schemas/HealthCheckComponent"
+                    },
+                    "database": {
+                        "$ref": "#/components/schemas/HealthCheckComponent"
+                    },
+                    "redis": {
+                        "$ref": "#/components/schemas/HealthCheckComponent"
+                    }
+                },
+                "required": [
+                    "app",
+                    "database",
+                    "redis"
+                ]
+            },
+            "HealthCheckComponent": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "$ref": "#/components/schemas/HealthCheckComponentStatusEnum"
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "HealthCheckComponentStatusEnum": {
+                "enum": [
+                    "ok",
+                    "error"
+                ],
+                "type": "string",
+                "description": "* `ok` - ok\n* `error` - error"
+            },
+            "HealthCheckStatusEnum": {
+                "enum": [
+                    "ok",
+                    "unhealthy"
+                ],
+                "type": "string",
+                "description": "* `ok` - ok\n* `unhealthy` - unhealthy"
+            },
+            "LoyaltyCard": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "points_balance": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 0
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "company_name",
+                    "company_slug",
+                    "created_at",
+                    "id",
+                    "updated_at"
+                ]
+            },
+            "LoyaltyRedeem": {
+                "type": "object",
+                "properties": {
+                    "company_slug": {
+                        "type": "string",
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "company_slug",
+                    "points"
+                ]
+            },
+            "LoyaltySummary": {
+                "type": "object",
+                "properties": {
+                    "total_points_balance": {
+                        "type": "integer"
+                    },
+                    "earned_points": {
+                        "type": "integer"
+                    },
+                    "redeemed_points": {
+                        "type": "integer"
+                    },
+                    "adjustment_points": {
+                        "type": "integer"
+                    },
+                    "cards": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LoyaltyCard"
+                        }
+                    }
+                },
+                "required": [
+                    "adjustment_points",
+                    "cards",
+                    "earned_points",
+                    "redeemed_points",
+                    "total_points_balance"
+                ]
+            },
+            "LoyaltyTransaction": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "appointment_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "service_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/TypeEnum"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": -2147483648
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "appointment_id",
+                    "company_name",
+                    "company_slug",
+                    "created_at",
+                    "description",
+                    "id",
+                    "points",
+                    "service_name",
+                    "type"
+                ]
+            },
+            "OwnerRegistration": {
+                "type": "object",
+                "properties": {
+                    "company_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "pattern": "^[-a-zA-Z0-9_]+$"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "company_name",
+                    "company_slug",
+                    "email",
+                    "full_name",
+                    "password"
+                ]
+            },
+            "PasswordResetConfirm": {
+                "type": "object",
+                "properties": {
+                    "uidb64": {
+                        "type": "string"
+                    },
+                    "token": {
+                        "type": "string"
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "new_password_confirmation": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                },
+                "required": [
+                    "new_password",
+                    "new_password_confirmation",
+                    "token",
+                    "uidb64"
+                ]
+            },
+            "PasswordResetRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "PatchedAppointment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "service": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "service_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "barber": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "barber_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "appointment_date": {
+                        "type": "string",
+                        "format": "date",
+                        "readOnly": true
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "time",
+                        "readOnly": true
+                    },
+                    "end_time": {
+                        "type": "string",
+                        "format": "time",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AppointmentStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "notes": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "cancelled_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "completed_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                }
+            },
+            "PatchedAppointmentReschedule": {
+                "type": "object",
+                "properties": {
+                    "appointment_date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                }
+            },
+            "PatchedUserMeUpdate": {
+                "type": "object",
+                "properties": {
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 20
+                    }
+                }
+            },
+            "Payment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "appointment_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_slug": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "service_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+                        "readOnly": true
+                    },
+                    "status": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaymentStatusEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "provider": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProviderEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "provider_payment_id": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "payment_method": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaymentMethodEnum"
+                            }
+                        ],
+                        "readOnly": true
+                    },
+                    "checkout_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "readOnly": true
+                    },
+                    "payment_code": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "qr_code_base64": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "paid_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true,
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "amount",
+                    "appointment_id",
+                    "checkout_url",
+                    "company_slug",
+                    "created_at",
+                    "expires_at",
+                    "id",
+                    "paid_at",
+                    "payment_code",
+                    "payment_method",
+                    "provider",
+                    "provider_payment_id",
+                    "qr_code_base64",
+                    "service_name",
+                    "status",
+                    "updated_at"
+                ]
+            },
+            "PaymentCreate": {
+                "type": "object",
+                "properties": {
+                    "appointment_id": {
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "appointment_id"
+                ]
+            },
+            "PaymentMethodEnum": {
+                "enum": [
+                    "pix"
+                ],
+                "type": "string",
+                "description": "* `pix` - Pix"
+            },
+            "PaymentStatusEnum": {
+                "enum": [
+                    "pending",
+                    "paid",
+                    "failed",
+                    "cancelled"
+                ],
+                "type": "string",
+                "description": "* `pending` - Pending\n* `paid` - Paid\n* `failed` - Failed\n* `cancelled` - Cancelled"
+            },
+            "PaymentWebhook": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "data": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    },
+                    "provider_payment_id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ProviderEnum": {
+                "enum": [
+                    "internal",
+                    "mercado_pago"
+                ],
+                "type": "string",
+                "description": "* `internal` - Internal\n* `mercado_pago` - Mercado Pago"
+            },
+            "RoleEnum": {
+                "enum": [
+                    "OWNER",
+                    "BARBER",
+                    "CUSTOMER"
+                ],
+                "type": "string",
+                "description": "* `OWNER` - Owner\n* `BARBER` - Barber\n* `CUSTOMER` - Customer"
+            },
+            "Service": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 120
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "string",
+                        "format": "decimal",
+                        "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$"
+                    },
+                    "duration_minutes": {
+                        "type": "integer",
+                        "maximum": 2147483647,
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "duration_minutes",
+                    "id",
+                    "name",
+                    "price"
+                ]
+            },
+            "StaffInvitation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "role": {
+                        "$ref": "#/components/schemas/RoleEnum"
+                    },
+                    "services": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "readOnly": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "is_expired": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "is_accepted": {
+                        "type": "boolean",
+                        "readOnly": true
+                    },
+                    "accepted_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "readOnly": true
+                    },
+                    "dev_invitation_url": {
+                        "type": "string",
+                        "nullable": true,
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "company_name",
+                    "created_at",
+                    "dev_invitation_url",
+                    "email",
+                    "expires_at",
+                    "id",
+                    "is_accepted",
+                    "is_expired",
+                    "services"
+                ]
+            },
+            "StaffInvitationAccept": {
+                "type": "object",
+                "properties": {
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "writeOnly": true
+                    }
+                }
+            },
+            "StaffInvitationAcceptResponse": {
+                "type": "object",
+                "properties": {
+                    "company_slug": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "company_slug",
+                    "is_active",
+                    "role"
+                ]
+            },
+            "StaffInvitationCreate": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "service_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "TokenObtainPair": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "password": {
+                        "type": "string",
+                        "writeOnly": true
+                    },
+                    "access": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "refresh": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "access",
+                    "email",
+                    "password",
+                    "refresh"
+                ]
+            },
+            "TokenRefresh": {
+                "type": "object",
+                "properties": {
+                    "access": {
+                        "type": "string",
+                        "readOnly": true
+                    },
+                    "refresh": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "access",
+                    "refresh"
+                ]
+            },
+            "TypeEnum": {
+                "enum": [
+                    "earn",
+                    "redeem",
+                    "adjustment"
+                ],
+                "type": "string",
+                "description": "* `earn` - Earn\n* `redeem` - Redeem\n* `adjustment` - Adjustment"
+            },
+            "UserMe": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 20
+                    }
+                },
+                "required": [
+                    "email",
+                    "full_name",
+                    "id"
+                ]
+            },
+            "WeekdayEnum": {
+                "enum": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                ],
+                "type": "integer",
+                "description": "* `0` - Segunda-feira\n* `1` - Terça-feira\n* `2` - Quarta-feira\n* `3` - Quinta-feira\n* `4` - Sexta-feira\n* `5` - Sábado\n* `6` - Domingo"
+            },
+            "WorkingHour": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "readOnly": true
+                    },
+                    "weekday": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WeekdayEnum"
+                            }
+                        ],
+                        "minimum": 0,
+                        "maximum": 32767
+                    },
+                    "start_time": {
+                        "type": "string",
+                        "format": "time"
+                    },
+                    "end_time": {
+                        "type": "string",
+                        "format": "time"
+                    }
+                },
+                "required": [
+                    "end_time",
+                    "id",
+                    "start_time",
+                    "weekday"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "jwtAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Autenticação",
+            "description": "Login, renovação de token e recuperação de senha."
+        },
+        {
+            "name": "Cadastro",
+            "description": "Criação de contas, perfil do usuário e convites de barbeiros."
+        },
+        {
+            "name": "Catálogo",
+            "description": "Serviços, barbeiros e horários públicos da barbearia."
+        },
+        {
+            "name": "Agendamento",
+            "description": "Disponibilidade, criação e ciclo de vida dos agendamentos."
+        },
+        {
+            "name": "Pagamentos",
+            "description": "Criacao, consulta e confirmacao de pagamentos."
+        },
+        {
+            "name": "Notificações",
+            "description": "Fluxos transacionais de e-mail e notificações do sistema."
+        },
+        {
+            "name": "Fidelidade",
+            "description": "Saldo, histórico e resgate de pontos do cartão fidelidade."
+        },
+        {
+            "name": "Sistema",
+            "description": "Verificação de saúde e disponibilidade da aplicação."
+        }
+    ]
+}
