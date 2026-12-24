@@ -1,35 +1,11 @@
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/space-grotesk";
 import type { Metadata, Viewport } from "next";
-import {
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
-} from "next/font/google";
 import type { ReactNode } from "react";
 import { resolveMetadataBase } from "@/shared/config/env";
-import { cn } from "@/shared/lib/cn";
 import { GrainOverlay } from "@/shared/ui/grain-overlay";
 import "./globals.css";
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
@@ -63,15 +39,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html
-      lang="pt-BR"
-      className={cn(
-        "dark",
-        spaceGrotesk.variable,
-        plusJakartaSans.variable,
-        jetbrainsMono.variable,
-      )}
-    >
+    <html lang="pt-BR" className="dark">
       <body className="bg-background text-foreground min-h-dvh antialiased">
         <GrainOverlay />
         <a
