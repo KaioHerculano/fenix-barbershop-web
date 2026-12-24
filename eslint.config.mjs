@@ -21,6 +21,7 @@ const eslintConfig = [
       "test-results/**",
       "next-env.d.ts",
       "src/generated/**",
+      "public/draco/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),

@@ -8,4 +8,5 @@ openapi/schema.json
 src/generated
 playwright-report
 test-results
+public/draco
 *.md
