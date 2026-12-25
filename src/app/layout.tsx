@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/space-grotesk";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { AppProviders } from "@/app/providers";
 import { resolveMetadataBase } from "@/shared/config/env";
 import { GrainOverlay } from "@/shared/ui/grain-overlay";
 import "./globals.css";
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         >
           Pular para o conteúdo principal
         </a>
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
